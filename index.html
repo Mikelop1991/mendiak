@@ -715,6 +715,8 @@ async function enviarPendientes() {
       }
     }
     // sale de la cola solo lo enviado en este lote: lo apuntado mientras tanto se queda para la siguiente vuelta
+    const rechazados=lote.map((op,i)=>({op,respuesta:hechos[i]})).filter(x=>x.respuesta?.ok===false);
+    if(rechazados.length){const k='rechazados:'+JSON.stringify(S.cfg);const prev=store.get(k,[]);if(!store.set(k,[...prev,...rechazados.map(x=>({fecha:new Date().toISOString(),...x}))]))throw Error('No se pudieron conservar los cambios rechazados');}
     S.pend = S.pend.filter(op => !lote.includes(op)); store.set('pend', S.pend);
     const malos = hechos.filter(h => h && h.ok === false);
     if (malos.length) avisarRechazo(malos);
@@ -1529,7 +1531,10 @@ function panelCopias(){
   const copias=store.get('copias:'+JSON.stringify(S.cfg),[]);
   const p=document.createElement('section');p.className='panel';p.innerHTML='<h3>Copias de seguridad locales</h3><p class="small muted">Hasta siete días con sincronización correcta. Descargar no modifica Google Sheets.</p>';
   copias.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar copia '+c.dia;b.onclick=()=>{const blob=new Blob([JSON.stringify({fecha:c.dia,datos:c.datos},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mendiak-'+c.dia+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)});
-  if(!copias.length)p.append('Todavía no hay copias disponibles.');$('#app').append(p)
+  if(!copias.length)p.append('Todavía no hay copias disponibles.');
+  const rechazados=store.get('rechazados:'+JSON.stringify(S.cfg),[]);
+  if(rechazados.length){const h=document.createElement('p');h.textContent=rechazados.length+' operaciones rechazadas conservadas para revisión';p.append(h);const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar operaciones rechazadas';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rechazados,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='operaciones-rechazadas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}
+  $('#app').append(p)
 }
 function vAjustes() {
   $('#app').innerHTML = `<div class="view" style="max-width:720px">
