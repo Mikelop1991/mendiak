@@ -1218,7 +1218,6 @@ function vForm(ed) {
 
 /* ---- Montes ---- */
 let montesOrden = 'veces', montesQ = '', montesVista = 'lista';
-let filtroAltMonte='0',filtroVisMonte='0',limiteMontes=100;
 function vMontes() {
   if (mapa) { mapa.remove(); mapa = null; }
   const all = [...REF.values()].filter(r => r.nombre);
@@ -1230,23 +1229,18 @@ function vMontes() {
       ['mapa', 'Mapa', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>']].map(([k, t, ico]) => `<button type="button" role="tab" aria-selected="${montesVista === k}" class="${montesVista === k ? 'on' : ''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>${t}</button>`).join('')}</div>
     <div class="chips" ${montesVista === 'mapa' ? 'hidden' : ''}>${[['veces', 'Más subidos'], ['ultima', 'Recientes'], ['nombre', 'A–Z'], ['alt', 'Más altos']].map(([k, t]) => `<button type="button" class="chip ${montesOrden === k ? 'on' : ''}" data-o="${k}">${t}</button>`).join('')}</div>
     <div class="legend" ${montesVista === 'mapa' ? 'hidden' : ''}>${TRAMOS.map(([n, t]) => `<span><i style="background:var(--t${n})"></i>${t}</span>`).join('')}</div>
-    <div class="field"><label for="mFiltroAlt">Altitud mínima</label><select id="mFiltroAlt"><option value="0">Todas</option><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></div><div class="field"><label for="mFiltroVis">Visitas</label><select id="mFiltroVis"><option value="0">Todas</option><option value="1">Una sola visita</option><option value="2">Dos o más</option><option value="3">Sin visitar en los últimos 3 años</option></select></div>
     <div id="ml" class="mlist"></div></div>`;
   const pinta = () => {
     const q = sinTildes(montesQ);
     const l = all.filter(r => !q || sinTildes(r.nombre).includes(q) || sinTildes(r.sierra).includes(q));
     const by = { veces: (a, b) => b.veces - a.veces, ultima: (a, b) => (b.ultima || '').localeCompare(a.ultima || ''), nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'), alt: (a, b) => (b.alt || 0) - (a.alt || 0) }[montesOrden];
-    const limiteFecha=new Date();limiteFecha.setFullYear(limiteFecha.getFullYear()-3);const fechaLim=limiteFecha.toISOString().slice(0,10);
-    const filtrados=l.filter(r=>(!+filtroAltMonte||(r.alt||0)>=+filtroAltMonte)&&(filtroVisMonte==='0'||(filtroVisMonte==='1'&&r.veces===1)||(filtroVisMonte==='2'&&r.veces>=2)||(filtroVisMonte==='3'&&r.ultima&&r.ultima<fechaLim)));l.splice(0,l.length,...filtrados);
     l.sort(by);
     if (montesVista === 'mapa') return pintarMapa(l);
-    $('#ml').innerHTML = l.slice(0, limiteMontes).map(r => `<button type="button" class="mrow" data-c="${esc(r.nombre)}" style="${tc(r.alt)}">
+    $('#ml').innerHTML = l.slice(0, 400).map(r => `<button type="button" class="mrow" data-c="${esc(r.nombre)}" style="${tc(r.alt)}">
       <span class="band"></span><span class="n">${esc(proper(r.nombre))}</span><span class="c">${r.veces}<small>${r.veces === 1 ? 'vez' : 'veces'}</small></span>
       <span class="s">${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra, 'última ' + fCorta(r.ultima)].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('') || `<div class="empty">${VACIO_SVG}Ningún monte con ese nombre.</div>`;
-    if(l.length>limiteMontes){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Ver más montes ('+Math.min(limiteMontes,l.length)+' de '+l.length+')';b.onclick=()=>{limiteMontes+=100;pinta()};$('#ml').append(b)}
     $$('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
   };
-  $('#mFiltroAlt').value=filtroAltMonte;$('#mFiltroVis').value=filtroVisMonte;$('#mFiltroAlt').onchange=e=>{filtroAltMonte=e.target.value;limiteMontes=100;pinta()};$('#mFiltroVis').onchange=e=>{filtroVisMonte=e.target.value;limiteMontes=100;pinta()};
   pinta();
   let deb; $('#mq').addEventListener('input', e => { montesQ = e.target.value; clearTimeout(deb); deb = setTimeout(pinta, montesVista === 'mapa' ? 300 : 0); });
   $$('[data-o]').forEach(b => b.onclick = () => { montesOrden = b.dataset.o; vMontes(); });
