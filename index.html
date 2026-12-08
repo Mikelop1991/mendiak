@@ -525,6 +525,11 @@ html[data-vt="atras"]::view-transition-new(contenido) { animation-name: vt-entra
 .situar .btn { justify-self: start; border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-weight: 700; background: var(--fir-2); color: var(--fir-ink); cursor: pointer; min-height: 44px; }
 .situar .barra { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .situar .barra i { display: block; height: 100%; background: var(--fir-2); border-radius: 99px; transition: width .3s; }
+
+/* Accesibilidad de controles y formularios */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
+@media(max-width:600px){input,select,textarea{font-size:16px!important}.btn{min-height:44px;white-space:normal}.panel{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -1534,6 +1539,7 @@ function panelCopias(){
   if(!copias.length)p.append('Todavía no hay copias disponibles.');
   const rechazados=store.get('rechazados:'+JSON.stringify(S.cfg),[]);
   if(rechazados.length){const h=document.createElement('p');h.textContent=rechazados.length+' operaciones rechazadas conservadas para revisión';p.append(h);const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar operaciones rechazadas';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rechazados,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='operaciones-rechazadas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}
+  const restaurar=document.createElement('button');restaurar.type='button';restaurar.className='btn wide';restaurar.textContent='Revisar registros ausentes en una copia local';restaurar.onclick=()=>{if(S.pend.length||!S.online){toast('Sincroniza primero');return}const c=copias[0];if(!c){toast('No hay copias');return}const actuales=new Set(S.salidas.map(x=>String(x.id)));const faltan=(c.datos.salidas||[]).filter(r=>Array.isArray(r)&&r[0]&&!actuales.has(String(r[0])));const info=document.createElement('p');info.textContent='Copia '+c.dia+': '+faltan.length+' registros ausentes. Pueden corresponder a borrados intencionados. No se ha modificado ningún dato.';p.append(info);if(faltan.length){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Descargar registros ausentes para revisión';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(faltan,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='registros-a-revisar.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}};p.append(restaurar);
   $('#app').append(p)
 }
 function vAjustes() {
