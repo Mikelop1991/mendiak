@@ -567,7 +567,7 @@ const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábad
 const MODALIDADES = ['Monte a pie','Bici','Raquetas','Cascadas','Ruta / travesía','Sin cima'];
 const store = {
   get(k, d) { try { const v = localStorage.getItem('mendiak.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); return true; } catch (e) { console.warn('No se pudo guardar localmente',k); if(k==='pend'||k==='borrador'||k==='cfg'){const aviso=document.createElement('div');aviso.setAttribute('role','alert');aviso.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;padding:16px;background:#fff3cd;color:#392b00';aviso.textContent='No se ha podido guardar en este dispositivo. No cierres la aplicación hasta sincronizar o copiar tus datos.';if(!document.getElementById('storageWarning')){aviso.id='storageWarning';document.body.append(aviso)}} return false; } }
 };
 const S = { salidas: [], listas: null, pend: [], online: true, demo: false, cfg: store.get('cfg', null), tab: 'buscar', q: '', limit: 40, ultimaSync: null };
 
@@ -1639,7 +1639,7 @@ function arrancar() {
     if (c) { S.listas = c.listas; prepararListas(); S.salidas = c.salidas.map(deFila); S.excel = c.excel || null; S.coords = c.coords || []; S.version = c.version; S.descarga = c.t; }
     else prepararListas();
     S.pend.forEach(aplicarLocal);
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(reg=>{let aviso=false;const mostrar=()=>{if(aviso||!navigator.serviceWorker.controller)return;aviso=true;const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:90px;right:12px;z-index:9999;max-width:85vw';b.textContent='Nueva versión · Actualizar';b.onclick=()=>{if(S.pend.length){toast('Sincroniza los cambios antes de actualizar');return}if(S.tab==='nueva'||document.querySelector('[role="dialog"]')){toast('Termina la edición antes de actualizar');return}if(window.confirm('¿Recargar la aplicación? Guarda primero cualquier edición abierta.'))location.reload()};document.body.append(b)};navigator.serviceWorker.addEventListener('controllerchange',mostrar);reg.update().catch(()=>{})}).catch(e=>console.warn('Actualización no disponible',e));
   }
   recalcular(); render();
   if (!S.demo) { if (S.cfg) sincronizar(); else if (!S.salidas.length) irA('ajustes'); }
