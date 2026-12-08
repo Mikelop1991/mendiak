@@ -530,6 +530,20 @@ html[data-vt="atras"]::view-transition-new(contenido) { animation-name: vt-entra
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
 @media(max-width:600px){input,select,textarea{font-size:16px!important}.btn{min-height:44px;white-space:normal}.panel{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+
+/* Renovación visual */
+.panel,.kpi{border-radius:20px;box-shadow:var(--shadow);padding:clamp(14px,2.4vw,24px)}
+.panel h3{font-size:1.12rem;letter-spacing:-.02em}
+.hero{border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
+.kpi .v{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em}
+.kpi .k{letter-spacing:.035em;text-transform:none;font-weight:600}
+.season div{border-radius:16px;padding:14px 6px}
+.card{border-radius:16px;box-shadow:var(--shadow)}
+.goal-bar,.meter{border-radius:999px;overflow:hidden}
+#historicoInicio .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#historicoInicio .kpi{background:var(--surface-2);box-shadow:none;padding:12px}
+#historicoInicio .kpi .v{font-size:clamp(24px,4vw,34px)}
+@media(max-width:480px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .hola{font-size:29px}.panel{gap:12px}.summary .big{font-size:36px}}
 </style>
 </head>
 <body>
