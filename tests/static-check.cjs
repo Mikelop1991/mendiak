@@ -11,3 +11,6 @@ assert.ok(sw.includes("k.startsWith('mendiak-')"));
 assert.ok(html.includes('guardarCopiaLocal'));
 assert.ok(html.includes('rechazados'));
 console.log('Comprobaciones estáticas correctas');
+
+// Un selector singular no devuelve una colección de nodos.
+assert.equal([...html.matchAll(/(?<!\$)\$\([^\n)]+\)\.forEach\b/g)].length,0,'Selector singular utilizado como colección');
