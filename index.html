@@ -839,11 +839,13 @@ function pintarEstado(modo) {
 }
 
 /* ====================== vistas ====================== */
+let salidaBorrada=null;
 function render() {
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   $$('#owner1, #owner2').forEach(e => e.textContent = propietario());
   document.title = 'Mendiak ' + propietario();
   ({ buscar: vBuscar, nueva: () => vForm(null), montes: vMontes, resumen: vResumen, ajustes: vAjustes })[S.tab]();
+  if(salidaBorrada&&salidaBorrada.cfg===JSON.stringify(S.cfg)&&salidaBorrada.demo===S.demo){const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Deshacer borrado de salida';b.onclick=()=>{if(S.pend.length){toast('Espera a que termine la sincronización');return}const u=salidaBorrada;if(S.salidas.some(x=>String(x.id)===String(u.salida.id))){toast('La salida original todavía existe');return}const o={...u.salida,id:'S'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()};salidaBorrada=null;S.salidas.push(enriquecer({...o,_local:true}));recalcular();encolar({accion:'crear',salida:o});render();toast('Salida recuperada')};$('#app').prepend(b)}
   pintarEstado();
 }
 function irA(tab, q) { S.tab = tab; if (q !== undefined) { S.q = q; S.limit = 40; selId = null; } cerrarHoja(); transicion(() => { render(); window.scrollTo(0, 0); }); }
@@ -1014,6 +1016,7 @@ function enlazarDetalle(root) {
       <button type="button" class="btn danger" data-yes>Sí, borrar</button><button type="button" class="btn" data-no>No</button></div></div>`;
     box.querySelector('[data-no]').onclick = () => detalle(id);
     box.querySelector('[data-yes]').onclick = () => {
+      const original=S.salidas.find(x=>String(x.id)===String(id));if(original){const salida={};CAMPOS.forEach(k=>salida[k]=original[k]);salidaBorrada={cfg:JSON.stringify(S.cfg),demo:S.demo,salida}};
       S.salidas = S.salidas.filter(x => String(x.id) !== String(id)); recalcular();
       encolar({ accion: 'borrar', id }); selId = null; cerrarHoja(); render(); toast('Salida borrada');
     };
@@ -1447,6 +1450,7 @@ function vResumen() {
         <div class="tramos">${TRAMOS.map(([n]) => tr[n] ? `<i style="width:${(tr[n] / trT * 100).toFixed(1)}%;background:var(--t${n})" title="${tr[n]}"></i>` : '').join('')}</div>
         <div class="records">${TRAMOS.map(([n, t]) => `<div><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--t${n});margin-right:6px"></i>${t}</span><b>${tr[n]}</b></div>`).join('')}</div></section>
     </div>
+    ${anioSel!=="todos"?`<section class="panel"><h3>Retos del año</h3>${[[ "10 montes nuevos",nuevos||0,10],["12 salidas con cota de 2.000 m o más",sel.filter(s=>s.altMax>=2000).length,12],["500 km anotados",Math.round(km),500]].map(([n,v,m])=>`<div class="goal"><div class="goal-t"><span>${n}</span><b>${v} / ${m}</b></div><div class="goal-bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join("")}<p class="small muted">Retos orientativos, calculados con los datos registrados.</p></section>`:""}
     <button type="button" class="btn wide" id="compartirResumen">Compartir resumen montañero</button>
     <section class="panel"><h3>Excel</h3>
       <div class="xl">
