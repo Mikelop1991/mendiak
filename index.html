@@ -888,7 +888,8 @@ function saludo() { const h = new Date().getHours(); return h < 13 ? 'Egun on' :
 function resumenBusqueda(q, res) {
   if (!q || !res.length) return '';
   const qn = sinTildes(q);
-  const esMonte = [...REF.keys()].some(k => sinTildes(k) === qn);
+  const fichaMonte = [...REF.values()].find(r => sinTildes(r.nombre) === qn);
+  const esMonte = !!fichaMonte;
   const persona = esMonte ? null : [...compSet.values()].find(c => sinTildes(c) === qn);
   const fechas = res.map(s => s.fecha).filter(Boolean).sort();
   const cuenta = new Map();
@@ -900,11 +901,12 @@ function resumenBusqueda(q, res) {
   const ult = fechas[fechas.length - 1];
   const anios = new Set(fechas.map(f => f.slice(0, 4))).size;
   return `<section class="summary topo" aria-label="Resumen de la búsqueda">
+    ${fichaMonte?`<h3>${esc(proper(fichaMonte.nombre))}</h3><p>${esc(fichaMonte.sierra||"")} · ${fichaMonte.alt?fmtN(fichaMonte.alt)+" m":"Altitud no registrada"} · ${fichaMonte.veces} visitas registradas</p>`:""}
     <div class="big">${res.length} <small>${res.length === 1 ? 'salida' : 'salidas'}${anios > 1 ? ' en ' + anios + ' años' : ''}</small></div>
     <div class="grid">
       ${fechas.length ? `<div><div class="k">Primera vez</div><div class="v">${fCorta(fechas[0])}</div></div>
       <div><div class="k">Última vez</div><div class="v">${fCorta(ult)}</div><div class="small">${haceTxt(diasDesde(ult))}</div></div>` : ''}
-      ${!persona && alt ? `<div><div class="k">Cota</div><div class="v">${fmtN(alt)} m</div></div>` : ''}
+      ${!persona && !fichaMonte && alt ? `<div><div class="k">Cota máxima de las salidas</div><div class="v">${fmtN(alt)} m</div></div>` : ''}
       ${km ? `<div><div class="k">Km anotados</div><div class="v">${fmtN(Math.round(km))}</div></div>` : ''}
       ${top ? `<div class="who"><div class="k">${persona ? 'Montes más repetidos con ' + esc(persona) : 'Con quién más'}</div><div class="v">${top}</div></div>` : ''}
     </div></section>`;
@@ -929,6 +931,7 @@ function vBuscar() {
           <div><b>${fmtN(t.km)}</b><span>km</span></div><div><b>${t.alt ? fmtN(t.alt) : '—'}</b><span>cota máx.</span></div>
         </div>
       </section>
+      <section class="panel" id="historicoInicio" ${S.q ? "hidden" : ""}><h3>Tu historia en la montaña</h3><div class="kpis"><div class="kpi"><div class="v">${S.salidas.filter(s=>s.mod!=="Evento").length}</div><div class="k">Salidas históricas</div></div><div class="kpi"><div class="v">${REF.size}</div><div class="k">Montes distintos</div></div><div class="kpi"><div class="v">${[...REF.values()].filter(r=>r.primera&&r.primera.startsWith(t.y)).length}</div><div class="k">Montes nuevos este año</div></div></div></section>
       <div id="recuerdos" ${S.q ? 'hidden' : ''}>${htmlRecuerdos()}</div>
       <div id="resultados"></div>
     </div>
@@ -940,7 +943,7 @@ function vBuscar() {
   const inp = $('#q');
   let deb;
   inp.addEventListener('input', () => {
-    S.q = inp.value; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
+    S.q = inp.value; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; $('#historicoInicio').hidden=!!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
     clearTimeout(deb); deb = setTimeout(() => pintarResultados(filtrar(S.q)), 120);
   });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
@@ -1444,6 +1447,7 @@ function vResumen() {
         <div class="tramos">${TRAMOS.map(([n]) => tr[n] ? `<i style="width:${(tr[n] / trT * 100).toFixed(1)}%;background:var(--t${n})" title="${tr[n]}"></i>` : '').join('')}</div>
         <div class="records">${TRAMOS.map(([n, t]) => `<div><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--t${n});margin-right:6px"></i>${t}</span><b>${tr[n]}</b></div>`).join('')}</div></section>
     </div>
+    <button type="button" class="btn wide" id="compartirResumen">Compartir resumen montañero</button>
     <section class="panel"><h3>Excel</h3>
       <div class="xl">
         <div class="xl-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="currentColor"/><path d="m10 10 12 12M22 10 10 22" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg></div>
@@ -1461,6 +1465,7 @@ function vResumen() {
     </section>
     <button type="button" class="btn" id="goAjustes">Ajustes y conexión</button>
   </div>`;
+  $('#compartirResumen').onclick=async()=>{const texto=['Mendiak · '+(anioSel==='todos'?'Histórico':anioSel),sel.length+' salidas · '+dias+' días de monte',cumbres+' cumbres registradas',fmtN(Math.round(km))+' km anotados',alto?'Cota máxima: '+fmtN(alto.altMax)+' m':''].filter(Boolean).join('\n');try{if(navigator.share){await navigator.share({text:texto})}else if(navigator.clipboard){await navigator.clipboard.writeText(texto);toast('Resumen copiado')}else{window.prompt('Copia el resumen',texto)}}catch(e){if(e.name!=='AbortError')window.prompt('Copia el resumen',texto)}};
   $('#anio').onchange = e => { anioSel = e.target.value; vResumen(); };
   $$('[data-y]').forEach(b => b.onclick = () => { anioSel = b.dataset.y; vResumen(); });
   $$('[data-rq]').forEach(b => b.onclick = () => irA('buscar', b.dataset.rq));
