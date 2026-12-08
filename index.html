@@ -525,6 +525,25 @@ html[data-vt="atras"]::view-transition-new(contenido) { animation-name: vt-entra
 .situar .btn { justify-self: start; border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-weight: 700; background: var(--fir-2); color: var(--fir-ink); cursor: pointer; min-height: 44px; }
 .situar .barra { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .situar .barra i { display: block; height: 100%; background: var(--fir-2); border-radius: 99px; transition: width .3s; }
+
+/* Accesibilidad de controles y formularios */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
+@media(max-width:600px){input,select,textarea{font-size:16px!important}.btn{min-height:44px;white-space:normal}.panel{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+
+/* Renovación visual */
+.panel,.kpi{border-radius:20px;box-shadow:var(--shadow);padding:clamp(14px,2.4vw,24px)}
+.panel h3{font-size:1.12rem;letter-spacing:-.02em}
+.hero{border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
+.kpi .v{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em}
+.kpi .k{letter-spacing:.035em;text-transform:none;font-weight:600}
+.season div{border-radius:16px;padding:14px 6px}
+.card{border-radius:16px;box-shadow:var(--shadow)}
+.goal-bar,.meter{border-radius:999px;overflow:hidden}
+#historicoInicio .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#historicoInicio .kpi{background:var(--surface-2);box-shadow:none;padding:12px}
+#historicoInicio .kpi .v{font-size:clamp(24px,4vw,34px)}
+@media(max-width:480px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .hola{font-size:29px}.panel{gap:12px}.summary .big{font-size:36px}}
 </style>
 </head>
 <body>
@@ -567,7 +586,7 @@ const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábad
 const MODALIDADES = ['Monte a pie','Bici','Raquetas','Cascadas','Ruta / travesía','Sin cima'];
 const store = {
   get(k, d) { try { const v = localStorage.getItem('mendiak.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); return true; } catch (e) { console.warn('No se pudo guardar localmente',k); if(k==='pend'||k==='borrador'||k==='cfg'){const aviso=document.createElement('div');aviso.setAttribute('role','alert');aviso.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;padding:16px;background:#fff3cd;color:#392b00';aviso.textContent='No se ha podido guardar en este dispositivo. No cierres la aplicación hasta sincronizar o copiar tus datos.';if(!document.getElementById('storageWarning')){aviso.id='storageWarning';document.body.append(aviso)}} return false; } }
 };
 const S = { salidas: [], listas: null, pend: [], online: true, demo: false, cfg: store.get('cfg', null), tab: 'buscar', q: '', limit: 40, ultimaSync: null };
 
@@ -715,6 +734,8 @@ async function enviarPendientes() {
       }
     }
     // sale de la cola solo lo enviado en este lote: lo apuntado mientras tanto se queda para la siguiente vuelta
+    const rechazados=lote.map((op,i)=>({op,respuesta:hechos[i]})).filter(x=>x.respuesta?.ok===false);
+    if(rechazados.length){const k='rechazados:'+JSON.stringify(S.cfg);const prev=store.get(k,[]);if(!store.set(k,[...prev,...rechazados.map(x=>({fecha:new Date().toISOString(),...x}))]))throw Error('No se pudieron conservar los cambios rechazados');}
     S.pend = S.pend.filter(op => !lote.includes(op)); store.set('pend', S.pend);
     const malos = hechos.filter(h => h && h.ok === false);
     if (malos.length) avisarRechazo(malos);
@@ -752,6 +773,7 @@ async function sincronizar(mostrar) {
     S.salidas = j.salidas.map(deFila);
     S.pend.forEach(aplicarLocal);   // lo apuntado mientras se descargaban los datos
     store.set('cache', Object.assign({ salidas: j.salidas, listas: j.listas, hora: j.hora, excel: j.excel || null, coords: S.coords }, { version: j.version, t: j.t }));
+    guardarCopiaLocal();
     S.ultimaSync = new Date(); S.online = true; recalcular();
     if (mostrar) toast('Datos al día');
     if (igual && !mostrar) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
@@ -839,11 +861,14 @@ function pintarEstado(modo) {
 }
 
 /* ====================== vistas ====================== */
+let salidaBorrada=null;
 function render() {
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   $$('#owner1, #owner2').forEach(e => e.textContent = propietario());
   document.title = 'Mendiak ' + propietario();
   ({ buscar: vBuscar, nueva: () => vForm(null), montes: vMontes, resumen: vResumen, ajustes: vAjustes })[S.tab]();
+  if(salidaBorrada&&salidaBorrada.cfg===JSON.stringify(S.cfg)&&salidaBorrada.demo===S.demo){const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Deshacer borrado de salida';b.onclick=()=>{if(S.pend.length){toast('Espera a que termine la sincronización');return}const u=salidaBorrada;if(S.salidas.some(x=>String(x.id)===String(u.salida.id))){toast('La salida original todavía existe');return}const o={...u.salida,id:'S'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()};salidaBorrada=null;S.salidas.push(enriquecer({...o,_local:true}));recalcular();encolar({accion:'crear',salida:o});render();toast('Salida recuperada')};$('#app').prepend(b)}
+  if(S.tab==='ajustes')panelCopias();
   pintarEstado();
 }
 function irA(tab, q) { S.tab = tab; if (q !== undefined) { S.q = q; S.limit = 40; selId = null; } cerrarHoja(); transicion(() => { render(); window.scrollTo(0, 0); }); }
@@ -888,7 +913,8 @@ function saludo() { const h = new Date().getHours(); return h < 13 ? 'Egun on' :
 function resumenBusqueda(q, res) {
   if (!q || !res.length) return '';
   const qn = sinTildes(q);
-  const esMonte = [...REF.keys()].some(k => sinTildes(k) === qn);
+  const fichaMonte = [...REF.values()].find(r => sinTildes(r.nombre) === qn);
+  const esMonte = !!fichaMonte;
   const persona = esMonte ? null : [...compSet.values()].find(c => sinTildes(c) === qn);
   const fechas = res.map(s => s.fecha).filter(Boolean).sort();
   const cuenta = new Map();
@@ -900,11 +926,12 @@ function resumenBusqueda(q, res) {
   const ult = fechas[fechas.length - 1];
   const anios = new Set(fechas.map(f => f.slice(0, 4))).size;
   return `<section class="summary topo" aria-label="Resumen de la búsqueda">
+    ${fichaMonte?`<h3>${esc(proper(fichaMonte.nombre))}</h3><p>${esc(fichaMonte.sierra||"")} · ${fichaMonte.alt?fmtN(fichaMonte.alt)+" m":"Altitud no registrada"} · ${fichaMonte.veces} visitas registradas</p>`:""}
     <div class="big">${res.length} <small>${res.length === 1 ? 'salida' : 'salidas'}${anios > 1 ? ' en ' + anios + ' años' : ''}</small></div>
     <div class="grid">
       ${fechas.length ? `<div><div class="k">Primera vez</div><div class="v">${fCorta(fechas[0])}</div></div>
       <div><div class="k">Última vez</div><div class="v">${fCorta(ult)}</div><div class="small">${haceTxt(diasDesde(ult))}</div></div>` : ''}
-      ${!persona && alt ? `<div><div class="k">Cota</div><div class="v">${fmtN(alt)} m</div></div>` : ''}
+      ${!persona && !fichaMonte && alt ? `<div><div class="k">Cota máxima de las salidas</div><div class="v">${fmtN(alt)} m</div></div>` : ''}
       ${km ? `<div><div class="k">Km anotados</div><div class="v">${fmtN(Math.round(km))}</div></div>` : ''}
       ${top ? `<div class="who"><div class="k">${persona ? 'Montes más repetidos con ' + esc(persona) : 'Con quién más'}</div><div class="v">${top}</div></div>` : ''}
     </div></section>`;
@@ -929,6 +956,7 @@ function vBuscar() {
           <div><b>${fmtN(t.km)}</b><span>km</span></div><div><b>${t.alt ? fmtN(t.alt) : '—'}</b><span>cota máx.</span></div>
         </div>
       </section>
+      <section class="panel" id="historicoInicio" ${S.q ? "hidden" : ""}><h3>Tu historia en la montaña</h3><div class="kpis"><div class="kpi"><div class="v">${S.salidas.filter(s=>s.mod!=="Evento").length}</div><div class="k">Salidas históricas</div></div><div class="kpi"><div class="v">${REF.size}</div><div class="k">Montes distintos</div></div><div class="kpi"><div class="v">${[...REF.values()].filter(r=>r.primera&&r.primera.startsWith(t.y)).length}</div><div class="k">Montes nuevos este año</div></div></div></section>
       <div id="recuerdos" ${S.q ? 'hidden' : ''}>${htmlRecuerdos()}</div>
       <div id="resultados"></div>
     </div>
@@ -940,7 +968,7 @@ function vBuscar() {
   const inp = $('#q');
   let deb;
   inp.addEventListener('input', () => {
-    S.q = inp.value; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
+    S.q = inp.value; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; $('#historicoInicio').hidden=!!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
     clearTimeout(deb); deb = setTimeout(() => pintarResultados(filtrar(S.q)), 120);
   });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
@@ -1011,6 +1039,7 @@ function enlazarDetalle(root) {
       <button type="button" class="btn danger" data-yes>Sí, borrar</button><button type="button" class="btn" data-no>No</button></div></div>`;
     box.querySelector('[data-no]').onclick = () => detalle(id);
     box.querySelector('[data-yes]').onclick = () => {
+      const original=S.salidas.find(x=>String(x.id)===String(id));if(original){const salida={};CAMPOS.forEach(k=>salida[k]=original[k]);salidaBorrada={cfg:JSON.stringify(S.cfg),demo:S.demo,salida}};
       S.salidas = S.salidas.filter(x => String(x.id) !== String(id)); recalcular();
       encolar({ accion: 'borrar', id }); selId = null; cerrarHoja(); render(); toast('Salida borrada');
     };
@@ -1189,6 +1218,7 @@ function vForm(ed) {
 
 /* ---- Montes ---- */
 let montesOrden = 'veces', montesQ = '', montesVista = 'lista';
+let filtroAltMonte='0',filtroVisMonte='0',limiteMontes=100;
 function vMontes() {
   if (mapa) { mapa.remove(); mapa = null; }
   const all = [...REF.values()].filter(r => r.nombre);
@@ -1200,18 +1230,23 @@ function vMontes() {
       ['mapa', 'Mapa', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>']].map(([k, t, ico]) => `<button type="button" role="tab" aria-selected="${montesVista === k}" class="${montesVista === k ? 'on' : ''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>${t}</button>`).join('')}</div>
     <div class="chips" ${montesVista === 'mapa' ? 'hidden' : ''}>${[['veces', 'Más subidos'], ['ultima', 'Recientes'], ['nombre', 'A–Z'], ['alt', 'Más altos']].map(([k, t]) => `<button type="button" class="chip ${montesOrden === k ? 'on' : ''}" data-o="${k}">${t}</button>`).join('')}</div>
     <div class="legend" ${montesVista === 'mapa' ? 'hidden' : ''}>${TRAMOS.map(([n, t]) => `<span><i style="background:var(--t${n})"></i>${t}</span>`).join('')}</div>
+    <div class="field"><label for="mFiltroAlt">Altitud mínima</label><select id="mFiltroAlt"><option value="0">Todas</option><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></div><div class="field"><label for="mFiltroVis">Visitas</label><select id="mFiltroVis"><option value="0">Todas</option><option value="1">Una sola visita</option><option value="2">Dos o más</option><option value="3">Sin visitar en los últimos 3 años</option></select></div>
     <div id="ml" class="mlist"></div></div>`;
   const pinta = () => {
     const q = sinTildes(montesQ);
     const l = all.filter(r => !q || sinTildes(r.nombre).includes(q) || sinTildes(r.sierra).includes(q));
     const by = { veces: (a, b) => b.veces - a.veces, ultima: (a, b) => (b.ultima || '').localeCompare(a.ultima || ''), nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'), alt: (a, b) => (b.alt || 0) - (a.alt || 0) }[montesOrden];
+    const limiteFecha=new Date();limiteFecha.setFullYear(limiteFecha.getFullYear()-3);const fechaLim=limiteFecha.toISOString().slice(0,10);
+    const filtrados=l.filter(r=>(!+filtroAltMonte||(r.alt||0)>=+filtroAltMonte)&&(filtroVisMonte==='0'||(filtroVisMonte==='1'&&r.veces===1)||(filtroVisMonte==='2'&&r.veces>=2)||(filtroVisMonte==='3'&&r.ultima&&r.ultima<fechaLim)));l.splice(0,l.length,...filtrados);
     l.sort(by);
     if (montesVista === 'mapa') return pintarMapa(l);
-    $('#ml').innerHTML = l.slice(0, 400).map(r => `<button type="button" class="mrow" data-c="${esc(r.nombre)}" style="${tc(r.alt)}">
+    $('#ml').innerHTML = l.slice(0, limiteMontes).map(r => `<button type="button" class="mrow" data-c="${esc(r.nombre)}" style="${tc(r.alt)}">
       <span class="band"></span><span class="n">${esc(proper(r.nombre))}</span><span class="c">${r.veces}<small>${r.veces === 1 ? 'vez' : 'veces'}</small></span>
       <span class="s">${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra, 'última ' + fCorta(r.ultima)].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('') || `<div class="empty">${VACIO_SVG}Ningún monte con ese nombre.</div>`;
-    $$('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
+    if(l.length>limiteMontes){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Ver más montes ('+Math.min(limiteMontes,l.length)+' de '+l.length+')';b.onclick=()=>{limiteMontes+=100;pinta()};$('#ml').append(b)}
+    $('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
   };
+  $('#mFiltroAlt').value=filtroAltMonte;$('#mFiltroVis').value=filtroVisMonte;$('#mFiltroAlt').onchange=e=>{filtroAltMonte=e.target.value;limiteMontes=100;pinta()};$('#mFiltroVis').onchange=e=>{filtroVisMonte=e.target.value;limiteMontes=100;pinta()};
   pinta();
   let deb; $('#mq').addEventListener('input', e => { montesQ = e.target.value; clearTimeout(deb); deb = setTimeout(pinta, montesVista === 'mapa' ? 300 : 0); });
   $$('[data-o]').forEach(b => b.onclick = () => { montesOrden = b.dataset.o; vMontes(); });
@@ -1438,6 +1473,8 @@ function vResumen() {
         <div class="tramos">${TRAMOS.map(([n]) => tr[n] ? `<i style="width:${(tr[n] / trT * 100).toFixed(1)}%;background:var(--t${n})" title="${tr[n]}"></i>` : '').join('')}</div>
         <div class="records">${TRAMOS.map(([n, t]) => `<div><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--t${n});margin-right:6px"></i>${t}</span><b>${tr[n]}</b></div>`).join('')}</div></section>
     </div>
+    ${anioSel!=="todos"?`<section class="panel"><h3>Retos del año</h3>${[[ "10 montes nuevos",nuevos||0,10],["12 salidas con cota de 2.000 m o más",sel.filter(s=>s.altMax>=2000).length,12],["500 km anotados",Math.round(km),500]].map(([n,v,m])=>`<div class="goal"><div class="goal-t"><span>${n}</span><b>${v} / ${m}</b></div><div class="goal-bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join("")}<p class="small muted">Retos orientativos, calculados con los datos registrados.</p></section>`:""}
+    <button type="button" class="btn wide" id="compartirResumen">Compartir resumen montañero</button>
     <section class="panel"><h3>Excel</h3>
       <div class="xl">
         <div class="xl-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="currentColor"/><path d="m10 10 12 12M22 10 10 22" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg></div>
@@ -1455,6 +1492,7 @@ function vResumen() {
     </section>
     <button type="button" class="btn" id="goAjustes">Ajustes y conexión</button>
   </div>`;
+  $('#compartirResumen').onclick=async()=>{const texto=['Mendiak · '+(anioSel==='todos'?'Histórico':anioSel),sel.length+' salidas · '+dias+' días de monte',cumbres+' cumbres registradas',fmtN(Math.round(km))+' km anotados',alto?'Cota máxima: '+fmtN(alto.altMax)+' m':''].filter(Boolean).join('\n');try{if(navigator.share){await navigator.share({text:texto})}else if(navigator.clipboard){await navigator.clipboard.writeText(texto);toast('Resumen copiado')}else{window.prompt('Copia el resumen',texto)}}catch(e){if(e.name!=='AbortError')window.prompt('Copia el resumen',texto)}};
   $('#anio').onchange = e => { anioSel = e.target.value; vResumen(); };
   $$('[data-y]').forEach(b => b.onclick = () => { anioSel = b.dataset.y; vResumen(); });
   $$('[data-rq]').forEach(b => b.onclick = () => irA('buscar', b.dataset.rq));
@@ -1503,6 +1541,21 @@ async function exportar() {
 }
 
 /* ---- Ajustes ---- */
+function guardarCopiaLocal(){
+  if(S.demo||!S.cfg||S.pend.length)return;
+  try{const c=store.get('cache',null);if(!c)return;const k='copias:'+JSON.stringify(S.cfg),dia=new Date().toISOString().slice(0,10),prev=store.get(k,[]);store.set(k,[{dia,datos:c},...prev.filter(x=>x.dia!==dia)].slice(0,7))}catch(e){console.warn('Copia local no disponible',e)}
+}
+function panelCopias(){
+  if(!S.cfg||S.demo)return;
+  const copias=store.get('copias:'+JSON.stringify(S.cfg),[]);
+  const p=document.createElement('section');p.className='panel';p.innerHTML='<h3>Copias de seguridad locales</h3><p class="small muted">Hasta siete días con sincronización correcta. Descargar no modifica Google Sheets.</p>';
+  copias.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar copia '+c.dia;b.onclick=()=>{const blob=new Blob([JSON.stringify({fecha:c.dia,datos:c.datos},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mendiak-'+c.dia+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)});
+  if(!copias.length)p.append('Todavía no hay copias disponibles.');
+  const rechazados=store.get('rechazados:'+JSON.stringify(S.cfg),[]);
+  if(rechazados.length){const h=document.createElement('p');h.textContent=rechazados.length+' operaciones rechazadas conservadas para revisión';p.append(h);const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar operaciones rechazadas';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rechazados,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='operaciones-rechazadas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}
+  const restaurar=document.createElement('button');restaurar.type='button';restaurar.className='btn wide';restaurar.textContent='Revisar registros ausentes en una copia local';restaurar.onclick=()=>{if(S.pend.length||!S.online){toast('Sincroniza primero');return}const c=copias[0];if(!c){toast('No hay copias');return}const actuales=new Set(S.salidas.map(x=>String(x.id)));const faltan=(c.datos.salidas||[]).filter(r=>Array.isArray(r)&&r[0]&&!actuales.has(String(r[0])));const info=document.createElement('p');info.textContent='Copia '+c.dia+': '+faltan.length+' registros ausentes. Pueden corresponder a borrados intencionados. No se ha modificado ningún dato.';p.append(info);if(faltan.length){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Descargar registros ausentes para revisión';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(faltan,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='registros-a-revisar.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}};p.append(restaurar);
+  $('#app').append(p)
+}
 function vAjustes() {
   $('#app').innerHTML = `<div class="view" style="max-width:720px">
     <h2>Ajustes</h2>
@@ -1611,7 +1664,7 @@ function arrancar() {
     if (c) { S.listas = c.listas; prepararListas(); S.salidas = c.salidas.map(deFila); S.excel = c.excel || null; S.coords = c.coords || []; S.version = c.version; S.descarga = c.t; }
     else prepararListas();
     S.pend.forEach(aplicarLocal);
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(reg=>{let aviso=false;const mostrar=()=>{if(aviso||!navigator.serviceWorker.controller)return;aviso=true;const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:90px;right:12px;z-index:9999;max-width:85vw';b.textContent='Nueva versión · Actualizar';b.onclick=()=>{if(S.pend.length){toast('Sincroniza los cambios antes de actualizar');return}if(S.tab==='nueva'||document.querySelector('[role="dialog"]')){toast('Termina la edición antes de actualizar');return}if(window.confirm('¿Recargar la aplicación? Guarda primero cualquier edición abierta.'))location.reload()};document.body.append(b)};navigator.serviceWorker.addEventListener('controllerchange',mostrar);reg.update().catch(()=>{})}).catch(e=>console.warn('Actualización no disponible',e));
   }
   recalcular(); render();
   if (!S.demo) { if (S.cfg) sincronizar(); else if (!S.salidas.length) irA('ajustes'); }
