@@ -1244,7 +1244,7 @@ function vMontes() {
       <span class="band"></span><span class="n">${esc(proper(r.nombre))}</span><span class="c">${r.veces}<small>${r.veces === 1 ? 'vez' : 'veces'}</small></span>
       <span class="s">${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra, 'última ' + fCorta(r.ultima)].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('') || `<div class="empty">${VACIO_SVG}Ningún monte con ese nombre.</div>`;
     if(l.length>limiteMontes){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Ver más montes ('+Math.min(limiteMontes,l.length)+' de '+l.length+')';b.onclick=()=>{limiteMontes+=100;pinta()};$('#ml').append(b)}
-    $('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
+    $$('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
   };
   $('#mFiltroAlt').value=filtroAltMonte;$('#mFiltroVis').value=filtroVisMonte;$('#mFiltroAlt').onchange=e=>{filtroAltMonte=e.target.value;limiteMontes=100;pinta()};$('#mFiltroVis').onchange=e=>{filtroVisMonte=e.target.value;limiteMontes=100;pinta()};
   pinta();
