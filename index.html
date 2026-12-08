@@ -752,6 +752,7 @@ async function sincronizar(mostrar) {
     S.salidas = j.salidas.map(deFila);
     S.pend.forEach(aplicarLocal);   // lo apuntado mientras se descargaban los datos
     store.set('cache', Object.assign({ salidas: j.salidas, listas: j.listas, hora: j.hora, excel: j.excel || null, coords: S.coords }, { version: j.version, t: j.t }));
+    guardarCopiaLocal();
     S.ultimaSync = new Date(); S.online = true; recalcular();
     if (mostrar) toast('Datos al día');
     if (igual && !mostrar) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
@@ -846,6 +847,7 @@ function render() {
   document.title = 'Mendiak ' + propietario();
   ({ buscar: vBuscar, nueva: () => vForm(null), montes: vMontes, resumen: vResumen, ajustes: vAjustes })[S.tab]();
   if(salidaBorrada&&salidaBorrada.cfg===JSON.stringify(S.cfg)&&salidaBorrada.demo===S.demo){const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Deshacer borrado de salida';b.onclick=()=>{if(S.pend.length){toast('Espera a que termine la sincronización');return}const u=salidaBorrada;if(S.salidas.some(x=>String(x.id)===String(u.salida.id))){toast('La salida original todavía existe');return}const o={...u.salida,id:'S'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()};salidaBorrada=null;S.salidas.push(enriquecer({...o,_local:true}));recalcular();encolar({accion:'crear',salida:o});render();toast('Salida recuperada')};$('#app').prepend(b)}
+  if(S.tab==='ajustes')panelCopias();
   pintarEstado();
 }
 function irA(tab, q) { S.tab = tab; if (q !== undefined) { S.q = q; S.limit = 40; selId = null; } cerrarHoja(); transicion(() => { render(); window.scrollTo(0, 0); }); }
@@ -1518,6 +1520,17 @@ async function exportar() {
 }
 
 /* ---- Ajustes ---- */
+function guardarCopiaLocal(){
+  if(S.demo||!S.cfg||S.pend.length)return;
+  try{const c=store.get('cache',null);if(!c)return;const k='copias:'+JSON.stringify(S.cfg),dia=new Date().toISOString().slice(0,10),prev=store.get(k,[]);store.set(k,[{dia,datos:c},...prev.filter(x=>x.dia!==dia)].slice(0,7))}catch(e){console.warn('Copia local no disponible',e)}
+}
+function panelCopias(){
+  if(!S.cfg||S.demo)return;
+  const copias=store.get('copias:'+JSON.stringify(S.cfg),[]);
+  const p=document.createElement('section');p.className='panel';p.innerHTML='<h3>Copias de seguridad locales</h3><p class="small muted">Hasta siete días con sincronización correcta. Descargar no modifica Google Sheets.</p>';
+  copias.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar copia '+c.dia;b.onclick=()=>{const blob=new Blob([JSON.stringify({fecha:c.dia,datos:c.datos},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mendiak-'+c.dia+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)});
+  if(!copias.length)p.append('Todavía no hay copias disponibles.');$('#app').append(p)
+}
 function vAjustes() {
   $('#app').innerHTML = `<div class="view" style="max-width:720px">
     <h2>Ajustes</h2>
