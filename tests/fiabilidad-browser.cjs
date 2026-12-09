@@ -11,9 +11,9 @@ async function check(browser,base,mobile){
  await page.goto(base);await page.locator('#app .view').first().waitFor();
  await page.locator('nav.tabs [data-tab="montes"]').click();
  await page.locator('#planMontes summary').click();await page.locator('#planNombre').fill('Monte pendiente ficticio');await page.locator('#planFecha').fill('2027-01-15');await page.locator('#planForm button[type=submit]').click();
- assert.match(await page.locator('.plan-lista').textContent(),/Monte pendiente ficticio/);await page.locator('[data-plan-ok="0"]').click();assert.match(await page.locator('#planMontes summary').textContent(),/0 pendientes/);
- await page.locator('[data-plan-ok="0"]').click();await page.locator('[data-plan-del="0"]').click();assert.equal(await page.locator('.plan-fila').count(),0);
- await page.locator('details').filter({hasText:'Filtros adicionales'}).locator('summary').click();await page.locator('#mSierra').selectOption('Sierra A');assert.equal(await page.locator('.mrow').count(),1);
+ assert.match(await page.locator('.plan-lista').textContent(),/Monte pendiente ficticio/);await page.locator('[data-plan-ok="0"]').click();await page.waitForFunction(()=>document.querySelector('#planMontes summary').textContent.includes('0 pendientes'));
+ await page.locator('[data-plan-ok="0"]').click();await page.locator('[data-plan-del="0"]').click();await page.waitForFunction(()=>document.querySelectorAll('.plan-fila').length===0);
+ await page.locator('details').filter({hasText:'Filtros adicionales'}).locator('summary').click();await page.locator('#mSierra').selectOption('Sierra A');await page.waitForFunction(()=>document.querySelectorAll('.mrow').length===1);
  await page.locator('nav.tabs [data-tab="resumen"]').click();await page.locator('#pdfMontes').waitFor();
  const boton='#pdfMontes';
  const dl=page.waitForEvent('download',{timeout:25000});await page.locator(boton).click();const download=await dl,p=await download.path();const bytes=fs.readFileSync(p);assert.equal(bytes.subarray(0,4).toString(),'%PDF');assert.ok(bytes.length>2000);assert.deepEqual(errors,[]);
