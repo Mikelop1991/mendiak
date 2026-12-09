@@ -1257,8 +1257,8 @@ function enlazarPlanMontes(){
  const refresh=()=>{const p=$('#planMontes');p.outerHTML=htmlPlanMontes();$('#planMontes').open=true;enlazarPlanMontes();};
  const save=v=>{if(store.set(clavePlanMontes(),v)){refresh();return true;}toast('No se pudo guardar la lista');return false;};
  $('#planForm').onsubmit=e=>{e.preventDefault();const nombre=$('#planNombre').value.trim(),fecha=$('#planFecha').value;if(!nombre)return;const l=planesMontes();if(l.some(p=>!p.hecho&&sinTildes(p.nombre)===sinTildes(nombre)&&p.fecha===fecha)){toast('Ya está en tus próximas salidas');return;}save([...l,{nombre,fecha,hecho:false}]);};
- $('[data-plan-ok]').forEach(b=>b.onclick=()=>{const l=planesMontes(),i=+b.dataset.planOk;if(!l[i])return;l[i]={...l[i],hecho:!l[i].hecho};save(l);});
- $('[data-plan-del]').forEach(b=>b.onclick=()=>{const l=planesMontes();save(l.filter((_,i)=>i!==+b.dataset.planDel));});
+ $$('[data-plan-ok]').forEach(b=>b.onclick=()=>{const l=planesMontes(),i=+b.dataset.planOk;if(!l[i])return;l[i]={...l[i],hecho:!l[i].hecho};save(l);});
+ $$('[data-plan-del]').forEach(b=>b.onclick=()=>{const l=planesMontes();save(l.filter((_,i)=>i!==+b.dataset.planDel));});
 }
 function vMontes() {
   if (mapa) { mapa.remove(); mapa = null; }
