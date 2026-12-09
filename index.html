@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mendiak Carlos</title>
@@ -544,6 +545,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #historicoInicio .kpi{background:var(--surface-2);box-shadow:none;padding:12px}
 #historicoInicio .kpi .v{font-size:clamp(24px,4vw,34px)}
 @media(max-width:480px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .hola{font-size:29px}.panel{gap:12px}.summary .big{font-size:36px}}
+
+#planMontes summary{cursor:pointer;font-size:15px}#planForm{display:grid;gap:8px}#planMontes .plan-lista{display:grid;gap:8px;margin-top:12px}.plan-fila{display:flex;align-items:center;gap:6px;border-top:1px solid #8883;padding-top:8px}.plan-fila>div{flex:1;min-width:0;overflow-wrap:anywhere}.plan-fila small{display:block;color:var(--muted);font-size:11px}.plan-fila .btn{width:auto;min-width:36px;font-size:12px;padding:8px}
 </style>
 </head>
 <body>
@@ -1243,6 +1246,20 @@ function vForm(ed) {
 
 /* ---- Montes ---- */
 let montesOrden = 'veces', montesQ = '', montesVista = 'lista';
+// Lista de planes local, separada del histórico real.
+function clavePlanMontes(){return 'planes:'+JSON.stringify(S.cfg||'local')}
+function planesMontes(){const v=store.get(clavePlanMontes(),[]);return Array.isArray(v)?v:[];}
+function htmlPlanMontes(){
+ const lista=planesMontes();
+ return '<details class="panel" id="planMontes"><summary><b>Próximas salidas · '+lista.filter(x=>!x.hecho).length+' pendientes</b></summary><p class="small muted">Ideas y fechas opcionales. Se guardan en este dispositivo y no modifican tus salidas registradas.</p><form id="planForm"><div class="field"><label>Monte o excursión<input required maxlength="120" id="planNombre" placeholder="Monte que quiero visitar"></label></div><div class="field"><label>Fecha (opcional)<input type="date" id="planFecha"></label></div><button class="btn fir wide" type="submit">Añadir a próximas salidas</button></form><div class="plan-lista">'+lista.map((p,i)=>'<div class="plan-fila"><div><b>'+esc(p.nombre)+'</b><small>'+esc(p.fecha||'Sin fecha')+(p.hecho?' · Hecha':'')+'</small></div><button type="button" class="btn" data-plan-ok="'+i+'">'+(p.hecho?'Reabrir':'Hecha')+'</button><button type="button" class="btn" data-plan-del="'+i+'" aria-label="Quitar de la lista">×</button></div>').join('')+'</div></details>';
+}
+function enlazarPlanMontes(){
+ const refresh=()=>{const p=$('#planMontes');p.outerHTML=htmlPlanMontes();$('#planMontes').open=true;enlazarPlanMontes();};
+ const save=v=>{if(store.set(clavePlanMontes(),v)){refresh();return true;}toast('No se pudo guardar la lista');return false;};
+ $('#planForm').onsubmit=e=>{e.preventDefault();const nombre=$('#planNombre').value.trim(),fecha=$('#planFecha').value;if(!nombre)return;const l=planesMontes();if(l.some(p=>!p.hecho&&sinTildes(p.nombre)===sinTildes(nombre)&&p.fecha===fecha)){toast('Ya está en tus próximas salidas');return;}save([...l,{nombre,fecha,hecho:false}]);};
+ $('[data-plan-ok]').forEach(b=>b.onclick=()=>{const l=planesMontes(),i=+b.dataset.planOk;if(!l[i])return;l[i]={...l[i],hecho:!l[i].hecho};save(l);});
+ $('[data-plan-del]').forEach(b=>b.onclick=()=>{const l=planesMontes();save(l.filter((_,i)=>i!==+b.dataset.planDel));});
+}
 function vMontes() {
   if (mapa) { mapa.remove(); mapa = null; }
   const all = [...REF.values()].filter(r => r.nombre);
@@ -1254,14 +1271,15 @@ function vMontes() {
       ['mapa', 'Mapa', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>']].map(([k, t, ico]) => `<button type="button" role="tab" aria-selected="${montesVista === k}" class="${montesVista === k ? 'on' : ''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>${t}</button>`).join('')}</div>
     <div class="chips" ${montesVista === 'mapa' ? 'hidden' : ''}>${[['veces', 'Más subidos'], ['ultima', 'Recientes'], ['nombre', 'A–Z'], ['alt', 'Más altos']].map(([k, t]) => `<button type="button" class="chip ${montesOrden === k ? 'on' : ''}" data-o="${k}">${t}</button>`).join('')}</div>
     <div class="legend" ${montesVista === 'mapa' ? 'hidden' : ''}>${TRAMOS.map(([n, t]) => `<span><i style="background:var(--t${n})"></i>${t}</span>`).join('')}</div>
-    <details><summary>Filtros adicionales</summary><div class="field"><label for="mFiltroAlt">Altitud mínima</label><select id="mFiltroAlt"><option value="0">Todas</option><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></div><div class="field"><label for="mFiltroVis">Visitas</label><select id="mFiltroVis"><option value="0">Todas</option><option value="1">Una visita</option><option value="2">Dos o más</option><option value="3">Sin visitar en tres años</option></select></div></details><div id="ml" class="mlist"></div></div>`;
+    ${htmlPlanMontes()}<details><summary>Filtros adicionales</summary><div class="field"><label for="mFiltroAlt">Altitud mínima</label><select id="mFiltroAlt"><option value="0">Todas</option><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></div><div class="field"><label for="mFiltroVis">Visitas</label><select id="mFiltroVis"><option value="0">Todas</option><option value="1">Una visita</option><option value="2">Dos o más</option><option value="3">Sin visitar en tres años</option></select></div><div class="field"><label for="mSierra">Sierra</label><select id="mSierra"><option value="">Todas</option>${[...new Set(all.map(r=>r.sierra).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></div><div class="field"><label for="mProvincia">Provincia</label><select id="mProvincia"><option value="">Todas</option>${[...new Set(all.map(r=>r.prov).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></div></details><div id="ml" class="mlist"></div></div>`;
+  enlazarPlanMontes();
   const pinta = () => {
     const q = sinTildes(montesQ);
     const l = all.filter(r => !q || sinTildes(r.nombre).includes(q) || sinTildes(r.sierra).includes(q));
     const by = { veces: (a, b) => b.veces - a.veces, ultima: (a, b) => (b.ultima || '').localeCompare(a.ultima || ''), nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'), alt: (a, b) => (b.alt || 0) - (a.alt || 0) }[montesOrden];
-    const min=Number($('#mFiltroAlt').value||0), visitas=$('#mFiltroVis').value||'0';
+    const min=Number($('#mFiltroAlt').value||0), visitas=$('#mFiltroVis').value||'0',sierra=$('#mSierra').value,prov=$('#mProvincia').value;
     const limite=new Date();limite.setFullYear(limite.getFullYear()-3);const fecha=limite.toISOString().slice(0,10);
-    for(let i=l.length-1;i>=0;i--){const r=l[i];if((min&&(r.alt||0)<min)||(visitas==='1'&&r.veces!==1)||(visitas==='2'&&r.veces<2)||(visitas==='3'&&(!r.ultima||r.ultima>=fecha)))l.splice(i,1)}
+    for(let i=l.length-1;i>=0;i--){const r=l[i];if((sierra&&r.sierra!==sierra)||(prov&&r.prov!==prov)||(min&&(r.alt||0)<min)||(visitas==='1'&&r.veces!==1)||(visitas==='2'&&r.veces<2)||(visitas==='3'&&(!r.ultima||r.ultima>=fecha)))l.splice(i,1)}
     l.sort(by);
     if (montesVista === 'mapa') return pintarMapa(l);
     $('#ml').innerHTML = l.slice(0, 400).map(r => `<button type="button" class="mrow" data-c="${esc(r.nombre)}" style="${tc(r.alt)}">
@@ -1269,7 +1287,7 @@ function vMontes() {
       <span class="s">${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra, 'última ' + fCorta(r.ultima)].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('') || `<div class="empty">${VACIO_SVG}Ningún monte con ese nombre.</div>`;
     $$('.mrow').forEach(b => b.onclick = () => irA('buscar', proper(b.dataset.c)));
   };
-  $('#mFiltroAlt').onchange=pinta; $('#mFiltroVis').onchange=pinta;
+  $('#mFiltroAlt').onchange=pinta; $('#mFiltroVis').onchange=pinta; $('#mSierra').onchange=pinta;$('#mProvincia').onchange=pinta;
   pinta();
   let deb; $('#mq').addEventListener('input', e => { montesQ = e.target.value; clearTimeout(deb); deb = setTimeout(pinta, montesVista === 'mapa' ? 300 : 0); });
   $$('[data-o]').forEach(b => b.onclick = () => { montesOrden = b.dataset.o; vMontes(); });
@@ -1497,7 +1515,7 @@ function vResumen() {
         <div class="records">${TRAMOS.map(([n, t]) => `<div><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--t${n});margin-right:6px"></i>${t}</span><b>${tr[n]}</b></div>`).join('')}</div></section>
     </div>
     ${anioSel!=="todos"?`<section class="panel"><h3>Retos del año</h3>${[[ "10 montes nuevos",nuevos||0,10],["12 salidas con cota de 2.000 m o más",sel.filter(s=>s.altMax>=2000).length,12],["500 km anotados",Math.round(km),500]].map(([n,v,m])=>`<div class="goal"><div class="goal-t"><span>${n}</span><b>${v} / ${m}</b></div><div class="goal-bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join("")}<p class="small muted">Retos orientativos, calculados con los datos registrados.</p></section>`:""}
-    <button type="button" class="btn wide" id="compartirResumen">Compartir resumen montañero</button>
+    <div class="row"><button type="button" class="btn wide" id="compartirResumen">Compartir resumen montañero</button><button type="button" class="btn fir wide" id="pdfMontes">Descargar anuario PDF</button></div>
     <section class="panel"><h3>Excel</h3>
       <div class="xl">
         <div class="xl-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="currentColor"/><path d="m10 10 12 12M22 10 10 22" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg></div>
@@ -1516,6 +1534,7 @@ function vResumen() {
     <button type="button" class="btn" id="goAjustes">Ajustes y conexión</button>
   </div>`;
   $('#compartirResumen').onclick=async()=>{const texto=['Mendiak · '+(anioSel==='todos'?'Histórico':anioSel),sel.length+' salidas · '+dias+' días de monte',cumbres+' cumbres registradas',fmtN(Math.round(km))+' km anotados',alto?'Cota máxima: '+fmtN(alto.altMax)+' m':''].filter(Boolean).join('\n');try{if(navigator.share){await navigator.share({text:texto})}else if(navigator.clipboard){await navigator.clipboard.writeText(texto);toast('Resumen copiado')}else{window.prompt('Copia el resumen',texto)}}catch(e){if(e.name!=='AbortError')window.prompt('Copia el resumen',texto)}};
+  $('#pdfMontes').onclick=()=>informeMontes(anioSel,sel);
   $('#anio').onchange = e => { anioSel = e.target.value; vResumen(); };
   $$('[data-y]').forEach(b => b.onclick = () => { anioSel = b.dataset.y; vResumen(); });
   $$('[data-rq]').forEach(b => b.onclick = () => irA('buscar', b.dataset.rq));
@@ -1524,6 +1543,43 @@ function vResumen() {
   $('#xlAct').onclick = actualizarExcel;
   const xb = $('#xlBajar'); if (!S.excel) xb.onclick = e => { e.preventDefault(); toast(S.demo ? 'En la versión de prueba no hay Excel en Drive.' : 'Pulsa «Actualizar ahora» para crearlo.'); };
   $('#goAjustes').onclick = () => irA('ajustes');
+}
+
+// Anuario a partir de las salidas registradas. Se prepara íntegramente en el dispositivo.
+const pdfScriptsMontes=new Map();
+function cargarPdfMontes(src,disponible){
+ if(disponible())return Promise.resolve();
+ if(pdfScriptsMontes.has(src))return pdfScriptsMontes.get(src);
+ const p=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=()=>disponible()?ok():ko(Error('Biblioteca no disponible'));s.onerror=()=>{s.remove();ko(Error('Sin conexión'))};document.head.appendChild(s)}).catch(e=>{pdfScriptsMontes.delete(src);throw e});
+ pdfScriptsMontes.set(src,p);return p;
+}
+async function informeMontes(periodo,salidas){
+ const b=$('#pdfMontes'),txt=b.textContent;b.disabled=true;b.textContent='Preparando el PDF…';
+ try{
+  await cargarPdfMontes('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!window.jspdf);
+  await cargarPdfMontes('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',()=>!!window.jspdf?.jsPDF?.API?.autoTable);
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),azul=[25,77,125],tinta=[31,48,62],gris=[90,104,116],L=14,R=196;
+  const sel=[...salidas].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  const contar=f=>{const m=new Map();sel.forEach(s=>f(s).filter(Boolean).forEach(n=>m.set(n,(m.get(n)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'es'));};
+  const km=sel.reduce((a,s)=>a+(num(s.km)||0),0),cotas=sel.reduce((a,s)=>a+s.cotas.length,0),dias=new Set(sel.map(s=>s.fecha).filter(Boolean)).size,alto=sel.reduce((a,s)=>(s.altMax||0)>(a?.altMax||0)?s:a,null);
+  const titulo=periodo==='todos'?'Histórico montañero':String(periodo);
+  doc.setFillColor(...azul);doc.rect(0,0,210,35,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(23);doc.text('MENDIAK',L,15);doc.setFontSize(12);doc.text('Anuario · '+titulo,L,25);doc.setFontSize(9);doc.text('Arsenal Mendi Taldea',R,25,{align:'right'});
+  const metrics=[['Salidas',sel.length],['Días de monte',dias],['Cumbres anotadas',cotas],['Km anotados',fmtN(km)],['Cota máxima',alto?fmtN(alto.altMax)+' m':'—'],['Montes principales',new Set(sel.map(s=>s.cumbre).filter(Boolean)).size]];
+  metrics.forEach(([t,v],i)=>{const x=L+i%3*62,y=43+Math.floor(i/3)*23;doc.setFillColor(232,242,250);doc.roundedRect(x,y,58,19,2,2,'F');doc.setTextColor(...gris);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(t,x+3,y+6);doc.setTextColor(...azul);doc.setFontSize(15);doc.setFont('helvetica','bold');doc.text(String(v),x+3,y+14)});
+  const tabla=(head,body,y)=>{doc.autoTable({startY:y,margin:{left:L,right:L,bottom:13,top:15},head:[head],body:body.length?body:[['Sin datos registrados']],theme:'striped',headStyles:{fillColor:azul},styles:{fontSize:8,cellPadding:2,overflow:'linebreak'}});return doc.lastAutoTable.finalY+8;};
+  let y=99;
+  doc.setTextColor(...tinta);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Kilometraje disponible en '+sel.filter(s=>num(s.km)).length+' de '+sel.length+' salidas. Solo datos anotados.',L,y);
+  y=tabla(['MES','SALIDAS'],MESES_L.map((m,i)=>[m,sel.filter(s=>+String(s.fecha||'').slice(5,7)===i+1).length]),y+5);
+  if(y>225){doc.addPage();y=17;}
+  y=tabla(['MONTES MÁS VISITADOS','VECES'],contar(s=>[s.cumbre]).slice(0,10).map(([k,v])=>[proper(k),v]),y);
+  if(y>225){doc.addPage();y=17;}
+  tabla(['COMPAÑEROS','SALIDAS'],contar(s=>acompanantes(s)).slice(0,15),y);
+  doc.addPage();doc.setFont('helvetica','bold');doc.setTextColor(...azul);doc.setFontSize(16);doc.text('Historial de salidas',L,17);
+  tabla(['FECHA','MONTE','SIERRA','COTA MÁX.','KM','COMPAÑEROS'],sel.map(s=>[s.fecha||'—',s.monte||s.cumbre||'',s.sierra||'',s.altMax?fmtN(s.altMax)+' m':'—',num(s.km)?fmtN(num(s.km)):'—',acompanantes(s).join(', ')]),24);
+  const paginas=doc.getNumberOfPages();for(let i=1;i<=paginas;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setTextColor(...gris);doc.setFontSize(8);doc.text('Mendiak · '+titulo,L,290);doc.text(i+' / '+paginas,R,290,{align:'right'});}
+  doc.setProperties({title:'Mendiak · '+titulo,author:'Mendiak'});doc.save('Mendiak-'+(periodo==='todos'?'historico':periodo)+'.pdf');toast('Anuario PDF preparado');
+ }catch(e){console.error(e);toast('No se pudo preparar el PDF. Comprueba la conexión.');}
+ finally{b.disabled=false;b.textContent=txt;}
 }
 
 /* ---- Excel en Drive ---- */
