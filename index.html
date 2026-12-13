@@ -547,6 +547,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:480px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .hola{font-size:29px}.panel{gap:12px}.summary .big{font-size:36px}}
 
 #planMontes summary{cursor:pointer;font-size:15px}#planForm{display:grid;gap:8px}#planMontes .plan-lista{display:grid;gap:8px;margin-top:12px}.plan-fila{display:flex;align-items:center;gap:6px;border-top:1px solid #8883;padding-top:8px}.plan-fila>div{flex:1;min-width:0;overflow-wrap:anywhere}.plan-fila small{display:block;color:var(--muted);font-size:11px}.plan-fila .btn{width:auto;min-width:36px;font-size:12px;padding:8px}
+ 
+/* Actividad del semestre y navegación */
+:focus-visible {outline:3px solid #1977d2;outline-offset:3px;box-shadow:0 0 0 3px white}
+.actividad {border-radius:18px;padding:14px 16px 10px;margin-bottom:18px;background:linear-gradient(112deg,#123153,#195481);color:white;box-shadow:0 5px 16px #132f3714}
+.actividad h3 {display:flex;align-items:center;justify-content:space-between;font-weight:700;line-height:1.3;margin:0 0 6px;color:inherit;letter-spacing:normal;text-transform:none;font-size:16px}
+.actividad h3 small {font:500 13px/1.2 system-ui;color:inherit;opacity:.92}
+#actividad {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#actividad button {min-width:0;border:none;border-radius:9px;padding:6px 1px;display:grid;grid-template-rows:auto 32px auto;justify-items:center;align-items:end;gap:3px;background:transparent;color:inherit;font:500 13px/1.2 system-ui;text-transform:capitalize}
+#actividad button:last-child,#actividad button:hover {background:#ffffff24}
+#actividad i {display:block;width:70%;border-radius:5px 5px 2px 2px;background:#87dfef}
+#actividad .negativo i {background:#ffad98}
+#actividad strong {font-variant-numeric:tabular-nums;font-size:clamp(11px,3vw,15px);overflow-wrap:anywhere;max-width:100%}
+@media(max-width:420px){.actividad {padding:12px 8px 8px}.actividad h3 {padding-inline:5px;font-size:14px}#actividad {gap:1px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}::view-transition-group(*){animation:none!important}}
+.hero .actividad{margin:0;background:#0b254ca8;border:1px solid #ffffff36}.actividad[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -556,7 +571,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <img class="mark" src="icon-192.png" alt="" width="40" height="40">
       <div class="name"><b>Mendiak</b><span id="owner1">Carlos</span></div>
     </div>
-    <button class="pill" id="syncPill" type="button"><span class="dot"></span><span class="syncTxt">…</span></button>
+    <button class="pill" id="syncPill" aria-live="polite" type="button"><span class="dot"></span><span class="syncTxt">…</span></button>
   </div>
 </header>
 <div class="demo-banner" id="demoBanner" hidden><div class="wrap">Versión de prueba con los datos reales: lo que añadas o cambies aquí no se guarda.</div></div>
@@ -587,9 +602,10 @@ const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov'
 const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MODALIDADES = ['Monte a pie','Bici','Raquetas','Cascadas','Ruta / travesía','Sin cima'];
+const memoriaDemo = new Map();
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('mendiak.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); return true; } catch (e) { console.warn('No se pudo guardar localmente',k); if(k==='pend'||k==='borrador'||k==='cfg'){const aviso=document.createElement('div');aviso.setAttribute('role','alert');aviso.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;padding:16px;background:#fff3cd;color:#392b00';aviso.textContent='No se ha podido guardar en este dispositivo. No cierres la aplicación hasta sincronizar o copiar tus datos.';if(!document.getElementById('storageWarning')){aviso.id='storageWarning';document.body.append(aviso)}} return false; } }
+  get(k, d) { if(window.MENDIAK_DEMO) return memoriaDemo.get(k) ?? d; try { const v = localStorage.getItem('mendiak.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { if(window.MENDIAK_DEMO){memoriaDemo.set(k,v);return true;} try { localStorage.setItem('mendiak.' + k, JSON.stringify(v)); return true; } catch (e) { console.warn('No se pudo guardar localmente',k); if(k==='pend'||k==='borrador'||k==='cfg'){const aviso=document.createElement('div');aviso.setAttribute('role','alert');aviso.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;padding:16px;background:#fff3cd;color:#392b00';aviso.textContent='No se ha podido guardar en este dispositivo. No cierres la aplicación hasta sincronizar o copiar tus datos.';if(!document.getElementById('storageWarning')){aviso.id='storageWarning';document.body.append(aviso)}} return false; } }
 };
 const S = { salidas: [], listas: null, pend: [], online: true, demo: false, cfg: store.get('cfg', null), tab: 'buscar', q: '', limit: 40, ultimaSync: null };
 
@@ -696,25 +712,88 @@ const haceTxt = n => n === 0 ? 'hoy' : n === 1 ? 'ayer' : n < 60 ? `hace ${n} d�
 const fmtN = n => n == null ? '' : Number(n).toLocaleString('es-ES', { maximumFractionDigits: 1 });
 
 /* ====================== conexión con Google ====================== */
+function conexionValida(c) {
+  return !!c && /^https:\/\/script\.google(?:usercontent)?\.com\/(?:[a-zA-Z0-9._~-]+\/)+exec$/.test(c.url)
+    && typeof c.k === 'string' && !!c.k.trim();
+}
+function guardarConexion(c) {
+  if (S.demo) { toast('La demo no cambia la conexión.'); return false; }
+  if (!conexionValida(c)) { toast('Revisa la dirección de Apps Script y la clave.'); return false; }
+  const distinta = S.cfg && S.cfg.url !== c.url;
+  if (sincronizando || (distinta && (S.pend.length || store.get('pend', []).length))) {
+    toast('Termina la sincronización antes de cambiar de hoja.'); return false;
+  }
+  if (distinta && !window.confirm('¿Conectar a otra hoja de Google? Se sustituirá la vista local de esta hoja.')) return false;
+  if (!store.set('cfg', c)) return false;
+  S.cfg = c;
+  if (distinta) {
+    store.set('cache', null);
+    S.lecturaPost = false; S.version = null; S.descarga = null; S.ultimaSync = null;
+    S.salidas = []; S.listas = null; S.coords = []; S.excel = null; prepararListas(); recalcular();
+  }
+  return true;
+}
 function leerConfigDeEnlace() {
-  // la configuración puede venir en el enlace (#u=…&k=… o ?u=…&k=…).
-  // Se deja en la dirección como ?u=…&k=… para que, al añadir a la pantalla de inicio en iPhone/iPad,
-  // el icono la lleve dentro (allí la app instalada no comparte memoria con Safari).
   const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
-  const u = h.get('u') || q.get('u'), k = h.get('k') || q.get('k');
-  if (u && k) {
-    S.cfg = { url: u, k: k }; store.set('cfg', S.cfg);
-    if (location.hash) history.replaceState(null, '', location.pathname + '?u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k));
-  } else if (S.cfg && S.cfg.url && S.cfg.k && !q.get('u')) {
-    history.replaceState(null, '', location.pathname + '?u=' + encodeURIComponent(S.cfg.url) + '&k=' + encodeURIComponent(S.cfg.k));
+  const p = h.has('u') || h.has('k') ? h : q;
+  if (!p.has('u') && !p.has('k')) return;
+  const u = p.get('u'), k = p.get('k');
+  history.replaceState(null, '', location.pathname);
+  if (!u || !k) { toast('Enlace de instalación incompleto.'); return; }
+  try {
+    const c = {url:u.trim(),k:k.trim()};
+    if (guardarConexion(c) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+      // Conserva el enlace de instalación solo en el fragmento para añadir a inicio.
+      history.replaceState(null, '', location.pathname + '#' + new URLSearchParams({u:c.url,k:c.k}));
+    }
+  } catch (_) { toast('Enlace de instalación incorrecto.'); }
+}
+function editando() {
+  return !!document.querySelector('.sheet, #app [data-editando]') || S.tab === 'nueva'
+    || !!document.activeElement?.matches('input, textarea, select');
+}
+document.addEventListener('input', e => {
+  if (e.target.matches('#aUrl,#aK')) e.target.dataset.editando = '1';
+});
+window.addEventListener('beforeunload', e => {
+  if (document.querySelector('.sheet input, .sheet textarea, #app [data-editando]') || S.colaVolatil) {
+    e.preventDefault(); e.returnValue = true;
+  }
+});
+function actividadMensual() {
+  const zona = document.getElementById('actividad');
+  if (!zona) return;
+  const meses = Array.from({length:6}, (_, i) => {
+    const mes = new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth()+i-5,1)).toISOString().slice(0,7);
+    const lista = S.salidas.filter(s=>s.fecha.startsWith(mes) && s.mod!=='Evento'), valor = lista.length, detalle = valor+' salidas · '+Math.round(lista.reduce((a,s)=>a+(num(s.km)||0),0))+' km';
+    return {mes,valor,detalle};
+  });
+  const max = Math.max(1,...meses.map(d=>Math.abs(d.valor)));
+  zona.replaceChildren();
+  for (const d of meses) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const fecha = new Date(d.mes+'-01T12:00:00');
+    const nombre = fecha.toLocaleString('es-ES',{month:'short'}).replace('.','');
+    b.title = fecha.toLocaleString('es-ES',{month:'long',year:'numeric'}) + ' · ' + d.detalle;
+    b.setAttribute('aria-label',b.title);
+    b.className = d.valor<0 ? 'negativo' : '';
+    const barra = document.createElement('i');
+    barra.style.height = (2+Math.round(Math.abs(d.valor)*26/max))+'px';
+    const dato = document.createElement('strong');
+    dato.textContent = String(d.valor);
+    b.append(dato,barra,nombre);
+    b.onclick = () => { irA('buscar', d.mes) };
+    zona.append(b);
   }
 }
-async function api(method, body) {
-  const u = S.cfg.url + (method === 'GET' ? (S.cfg.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(S.cfg.k) + (body && body.v ? '&v=' + encodeURIComponent(body.v) : '') : '');
+async function api(body) {
+  if (!conexionValida(S.cfg)) throw Error('DIRECCION');
+  const u = S.cfg.url;
   const ctl=typeof AbortController==='function'?new AbortController():null;
   const timer=ctl?setTimeout(()=>ctl.abort(),75000):null;let txt;
   try{
-    const r=await fetch(u,Object.assign(method==='GET'?{cache:'no-store'}:{method:'POST',body:JSON.stringify(Object.assign({k:S.cfg.k},body))},ctl?{signal:ctl.signal}:{}));
+    const r=await fetch(u,{method:'POST', cache:'no-store', credentials:'omit',body:JSON.stringify({...body,k:S.cfg.k}),signal:ctl?.signal});
     if(!r.ok)throw Error('network HTTP '+r.status);
     txt=await r.text();
   }catch(e){throw Error('network: '+(e.name==='AbortError'?'timeout':'No se pudo completar la consulta'));}
@@ -744,7 +823,7 @@ function confirmarLote(lote,hechos){
   if(terminadas.length){
     const fin=new Set(terminadas),nueva=S.pend.filter(op=>!fin.has(op));
     if(!store.set('pend',nueva))throw Error('No se pudo guardar la cola. No cierres la aplicación.');
-    S.pend=nueva;
+    S.pend=nueva; S.colaVolatil=false;
   }
   if(rechazos.length)avisarRechazo(rechazos.map(x=>x.respuesta));
   return terminadas.length===lote.length;
@@ -754,14 +833,14 @@ async function enviarPendientes() {
   while (S.pend.length) {
     const lote = S.pend.slice();
     let hechos;
-    try { const r = await api('POST', { ops: lote, datos: true }); hechos = r.hechos || []; conDatos = r.version ? r : null; }
+    try { const r = await api({ ops: lote, datos: true }); hechos = r.hechos || []; conDatos = r.version ? r : null; }
     catch (e) {
       if (esPasajero(e)) throw e;
       conDatos = null;
       // un script antiguo rechaza el lote entero: se manda de uno en uno para saber cuál falla
       hechos = [];
       for (const op of lote) {
-        try { hechos.push(((await api('POST', { ops: [op] })).hechos || [])[0] || null); }
+        try { hechos.push(((await api({ ops: [op] })).hechos || [])[0] || null); }
         catch (e2) { if (esPasajero(e2)) throw e2; hechos.push({ ok: false, error: String(e2.message || e2) }); }
       }
     }
@@ -792,7 +871,10 @@ async function sincronizar(mostrar) {
     // al guardar, Google ya devuelve los datos al día. Si no, se piden diciendo qué versión tenemos:
     // si nada ha cambiado, contesta «sin cambios» sin leer la hoja (cada 10 min se descarga todo igualmente)
     const reciente = S.version && Date.now() - (S.descarga || 0) < 10 * 60e3;
-    let j = r || await api('GET', !mostrar && reciente ? { v: S.version } : null);
+    // Con el script anterior, ops vacío + datos devuelve la hoja sin modificar filas.
+    let j = r || await api({lectura:true, ops:[], datos:true, v:!mostrar && reciente ? S.version : undefined});
+    if (!r) S.lecturaPost = j.lecturaPost === true;
+    if (!j.sinCambios && !Array.isArray(j.salidas)) throw Error('NOJSON');
     const igual = !!j.sinCambios;
     if (igual) j = Object.assign(store.get('cache', {}), { version: j.version });
     else { j.t = Date.now(); }
@@ -804,7 +886,7 @@ async function sincronizar(mostrar) {
     guardarCopiaLocal();
     S.ultimaSync = new Date(); S.online = true; recalcular();
     if (mostrar) toast('Datos al día');
-    if (igual && !mostrar) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
+    if (editando() || (igual && !mostrar)) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
   } catch (e) {
     S.online = false;
     const m = String(e.message);
@@ -816,7 +898,8 @@ async function sincronizar(mostrar) {
   if (repetir && S.online && S.pend.length) sincronizar();
 }
 function encolar(op) {
-  S.pend.push(op); store.set('pend', S.pend);
+  if (S.demo) return;
+  S.pend.push(op); S.colaVolatil = !store.set('pend', S.pend);
   if (!S.demo) sincronizar();
 }
 
@@ -891,7 +974,7 @@ function pintarEstado(modo) {
 /* ====================== vistas ====================== */
 let salidaBorrada=null;
 function render() {
-  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  $$('nav.tabs button').forEach(b => {const actual=b.dataset.tab===S.tab; b.classList.toggle('on',actual); if(actual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $$('#owner1, #owner2').forEach(e => e.textContent = propietario());
   document.title = 'Mendiak ' + propietario();
   ({ buscar: vBuscar, nueva: () => vForm(null), montes: vMontes, resumen: vResumen, ajustes: vAjustes })[S.tab]();
@@ -905,6 +988,7 @@ function irA(tab, q) { S.tab = tab; if (q !== undefined) { S.q = q; S.limit = 40
 function filtrar(q) {
   const qn = sinTildes(q);
   if (!qn) return S.salidas;
+  if (/^\d{4}-\d{2}$/.test(qn)) return S.salidas.filter(s => s.fecha.startsWith(qn) && s.mod !== 'Evento');
   const partes = qn.split(/\s+/).filter(Boolean);
   return S.salidas.filter(s => partes.every(p => s.texto.includes(p)));
 }
@@ -983,6 +1067,7 @@ function vBuscar() {
           <div><b>${t.n}</b><span>salidas ${t.y}</span></div><div><b>${t.cum}</b><span>cumbres</span></div>
           <div><b>${fmtN(t.km)}</b><span>km</span></div><div><b>${t.alt ? fmtN(t.alt) : '—'}</b><span>cota máx.</span></div>
         </div>
+        <section class="actividad" ${S.q ? "hidden" : ""}><h3>Salidas por mes<small>Ver rutas ↗</small></h3><div id="actividad"></div></section>
       </section>
       <section class="panel" id="historicoInicio" ${S.q ? "hidden" : ""}><h3>Tu historia en la montaña</h3><div class="kpis"><div class="kpi"><div class="v">${S.salidas.filter(s=>s.mod!=="Evento").length}</div><div class="k">Salidas históricas</div></div><div class="kpi"><div class="v">${REF.size}</div><div class="k">Montes distintos</div></div><div class="kpi"><div class="v">${[...REF.values()].filter(r=>r.primera&&r.primera.startsWith(t.y)).length}</div><div class="k">Montes nuevos este año</div></div></div></section>
       <div id="recuerdos" ${S.q ? 'hidden' : ''}>${htmlRecuerdos()}</div>
@@ -993,10 +1078,11 @@ function vBuscar() {
   pintarResultados(filtrar(S.q));
   pintarPanel();
   $$('#recuerdos [data-hid]').forEach(b => b.onclick = () => detalle(b.dataset.hid));
+  actividadMensual();
   const inp = $('#q');
   let deb;
   inp.addEventListener('input', () => {
-    S.q = inp.value; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; $('#historicoInicio').hidden=!!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
+    S.q = inp.value; $('.actividad').hidden = !!S.q; S.limit = 40; $('#qClear').hidden = !S.q; $('#recientes').hidden = !!S.q; $('#season').hidden = !!S.q; $('#recuerdos').hidden = !!S.q; $('#historicoInicio').hidden=!!S.q; const g = $('#goal'); if (g) g.hidden = !!S.q;
     clearTimeout(deb); deb = setTimeout(() => pintarResultados(filtrar(S.q)), 120);
   });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
@@ -1588,9 +1674,11 @@ async function actualizarExcel() {
   if (!S.cfg) { irA('ajustes'); return; }
   const b = $('#xlAct'); b.disabled = true; b.textContent = 'Preparando… (unos segundos)';
   try {
+    if (!conexionValida(S.cfg)) throw Error('Revisa la conexión');
     if (S.pend.length) await sincronizar();
+    if (S.pend.length || sincronizando) throw Error('Hay cambios sin sincronizar');
     const u = S.cfg.url + (S.cfg.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(S.cfg.k) + '&accion=excel';
-    const j = await (await fetch(u, { cache: 'no-store' })).json();
+    const j = S.lecturaPost ? await api({lectura:true,ops:[],accion:'excel'}) : await (await fetch(u, { cache: 'no-store' })).json();
     if (!j.ok) throw new Error(j.error);
     S.excel = { url: j.url, fecha: j.fecha }; const c = store.get('cache', null); if (c) { c.excel = S.excel; store.set('cache', c); }
     toast('Excel actualizado'); vResumen();
@@ -1641,7 +1729,7 @@ function vAjustes() {
     <section class="panel"><h3>Conexión con Google</h3>
       <p class="small muted" style="margin:0">Se configura sola al abrir el enlace de instalación. Solo hace falta tocar esto si cambia.</p>
       <div class="field"><label for="aUrl">Dirección del script</label><input id="aUrl" value="${esc(S.cfg?.url || '')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
-      <div class="field"><label for="aK">Clave</label><input id="aK" value="${esc(S.cfg?.k || '')}"></div>
+      <div class="field"><label for="aK">Clave</label><input type="password" autocomplete="off" id="aK" value="${esc(S.cfg?.k || '')}"></div>
       <div class="row"><button type="button" class="btn fir" id="aSave">Guardar y actualizar</button><button type="button" class="btn" id="aSync">Actualizar ahora</button></div>
       <p class="small muted" style="margin:0">${S.ultimaSync ? 'Última actualización: ' + S.ultimaSync.toLocaleString('es-ES') : ''}${S.pend.length ? ' · ' + S.pend.length + ' cambios por enviar' : ''}</p>
     </section>
@@ -1654,7 +1742,7 @@ function vAjustes() {
     <button type="button" class="btn" id="aBack">Volver</button></div>`;
   $$('[data-letra]').forEach(b => b.onclick = () => { store.set('letra', b.dataset.letra); aplicarLetra(); vAjustes(); });
   $('#aObj').onchange = e => { store.set('objetivo', +e.target.value || 0); toast('Objetivo guardado'); };
-  $('#aSave').onclick = () => { S.cfg = { url: $('#aUrl').value.trim(), k: $('#aK').value.trim() }; store.set('cfg', S.cfg); leerConfigDeEnlace(); sincronizar(true); };
+  $('#aSave').onclick = () => { if (!guardarConexion({url:$('#aUrl').value.trim(), k:$('#aK').value.trim()})) return; history.replaceState(null,'',location.pathname); vAjustes(); sincronizar(true); };
   $('#aSync').onclick = () => sincronizar(true);
   $('#aBack').onclick = () => irA('resumen');
 }
@@ -1743,7 +1831,7 @@ function arrancar() {
     if (c) { S.listas = c.listas; prepararListas(); S.salidas = c.salidas.map(deFila); S.excel = c.excel || null; S.coords = c.coords || []; S.version = c.version; S.descarga = c.t; }
     else prepararListas();
     S.pend.forEach(aplicarLocal);
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(reg=>{let aviso=false;const mostrar=()=>{if(aviso||!navigator.serviceWorker.controller)return;aviso=true;const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:90px;right:12px;z-index:9999;max-width:85vw';b.textContent='Nueva versión · Actualizar';b.onclick=()=>{if(S.pend.length){toast('Sincroniza los cambios antes de actualizar');return}if(S.tab==='nueva'||document.querySelector('[role="dialog"]')){toast('Termina la edición antes de actualizar');return}if(window.confirm('¿Recargar la aplicación? Guarda primero cualquier edición abierta.'))location.reload()};document.body.append(b)};navigator.serviceWorker.addEventListener('controllerchange',mostrar);reg.update().catch(()=>{})}).catch(e=>console.warn('Actualización no disponible',e));
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(reg=>{let aviso=false;const mostrar=()=>{if(aviso||!navigator.serviceWorker.controller)return;aviso=true;const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:90px;right:12px;z-index:9999;max-width:85vw';b.textContent='Nueva versión · Actualizar';b.onclick=()=>{if(S.pend.length){toast('Sincroniza los cambios antes de actualizar');return}if(editando()){toast('Termina la edición antes de actualizar');return}if(window.confirm('¿Recargar la aplicación? Guarda primero cualquier edición abierta.'))location.reload()};document.body.append(b)};navigator.serviceWorker.addEventListener('controllerchange',mostrar);reg.update().catch(()=>{})}).catch(e=>console.warn('Actualización no disponible',e));
   }
   recalcular(); render();
   if (!S.demo) { if (S.cfg) sincronizar(); else if (!S.salidas.length) irA('ajustes'); }

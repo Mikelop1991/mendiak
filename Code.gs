@@ -3,7 +3,7 @@
  * Pega este código en Extensiones > Apps Script de la hoja "Mendiak_datos_app".
  * La hoja debe tener las pestañas "Salidas" y "Listas" tal como vienen en el archivo.
  *
- * Primera vez: ejecuta la función `configurar` (botón ▶ arriba) y copia la clave que sale en el registro.
+ * Primera vez: ejecuta la función `configurar` (botón ▶ arriba) y consulta CLAVE en las propiedades del script.
  *
  * EXCEL BONITO EN DRIVE: sube "MENDIAK_plantilla.xlsx" a tu Drive (sin convertir) y ejecuta una vez
  * `activarExcelAutomatico`. Crea "Mendiak Carlos.xlsx" junto a la plantilla y lo rehace cada hora si hubo cambios.
@@ -23,7 +23,7 @@ function configurar() {
     clave = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
     props.setProperty('CLAVE', clave);
   }
-  Logger.log('Clave de la app: ' + clave);
+  Logger.log('Configuración lista. Consulta CLAVE en las propiedades del script.');
   return clave;
 }
 
@@ -51,6 +51,13 @@ function doPost(e) {
   return responder_(() => {
     const p = JSON.parse(e.postData.contents);
     comprobarClave_(p.k);
+    if (p.lectura === true && Array.isArray(p.ops) && !p.ops.length) {
+      if (p.accion === 'excel') return Object.assign({ok:true}, generarExcel());
+      const v = version_();
+      const meta = {ok:true, version:v, hora:new Date().toISOString(), lecturaPost:true};
+      if (p.v && p.v === v) return Object.assign(meta, {sinCambios:true});
+      return Object.assign(meta, datos_());
+    }
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(20000)) throw new Error('OCUPADO');
     try {
@@ -98,7 +105,7 @@ function aplicar_(op) {
       // copia de seguridad antes de borrar
       const papelera = SpreadsheetApp.getActive().getSheetByName('Papelera') ||
         SpreadsheetApp.getActive().insertSheet('Papelera');
-      papelera.appendRow(hoja.getRange(fila, 1, 1, CAMPOS.length).getValues()[0].concat([ahora]));
+      papelera.appendRow(hoja.getRange(fila, 1, 1, CAMPOS.length).getValues()[0].map(textoCelda_).concat([ahora]));
       hoja.deleteRow(fila);
     }
     return { accion: 'borrar', id: op.id };
@@ -109,8 +116,7 @@ function aplicar_(op) {
 /** Revisa lo que llega de la app antes de escribirlo en la hoja. */
 function limpiar_(s) {
   if (!s) throw new Error('Salida vacía');
-  const fecha = /^\d{4}-\d{2}-\d{2}$/;
-  if (!fecha.test(String(s.fecha || ''))) throw new Error('Fecha no válida');
+  if (!fechaReal_(s.fecha)) throw new Error('Fecha no válida');
   const monte = String(s.monte || '').trim();
   if (!monte) throw new Error('Falta el monte');
   const o = {};
@@ -119,7 +125,7 @@ function limpiar_(s) {
     o[c] = (x === undefined || x === null) ? '' : (typeof x === 'string' ? x.trim().slice(0, 1000) : x);
   });
   o.monte = monte.slice(0, 200);
-  if (o.fechaFin && !fecha.test(String(o.fechaFin))) o.fechaFin = '';
+  if (o.fechaFin && (!fechaReal_(o.fechaFin) || o.fechaFin < o.fecha)) throw new Error('Fecha final no válida');
   return o;
 }
 
@@ -150,6 +156,14 @@ function leerListas_() {
   };
 }
 
+function fechaReal_(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const d = new Date(valor + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === valor;
+}
+function textoCelda_(x) {
+  return typeof x === 'string' && /^\s*=/.test(x) ? "'" + x : x;
+}
 function aFila_(s) {
   return CAMPOS.map(c => {
     let x = s[c];
@@ -158,7 +172,7 @@ function aFila_(s) {
       const p = String(x).split('-');
       return new Date(+p[0], +p[1] - 1, +p[2]);
     }
-    return x;
+    return textoCelda_(x);
   });
 }
 
@@ -381,7 +395,7 @@ function guardarCoords_(filas) {
   });
   if (!nuevas.length) return { accion: 'coords', n: 0 };
   const ini = hoja.getLastRow() + 1;
-  hoja.getRange(ini, 1, nuevas.length, 7).setValues(nuevas);
+  hoja.getRange(ini, 1, nuevas.length, 7).setValues(nuevas.map(f=>f.map(textoCelda_)));
   hoja.getRange(ini, 8, nuevas.length, 1).setFormulas(nuevas.map((f, i) => [`=IF(B${ini + i}="","",HYPERLINK("https://www.openstreetmap.org/?mlat="&B${ini + i}&"&mlon="&C${ini + i}&"#map=15/"&B${ini + i}&"/"&C${ini + i},"VER"))`]));
   return { accion: 'coords', n: nuevas.length };
 }
@@ -392,7 +406,7 @@ function reintentarNoEncontrados() {
   const quedan = v.filter(r => r[5] !== 'no encontrado');
   hoja.getRange(2, 1, n, 8).clearContent();
   if (quedan.length) {
-    hoja.getRange(2, 1, quedan.length, 7).setValues(quedan);
+    hoja.getRange(2, 1, quedan.length, 7).setValues(quedan.map(f=>f.map(textoCelda_)));
     hoja.getRange(2, 8, quedan.length, 1).setFormulas(quedan.map((f, i) => [`=IF(B${2 + i}="","",HYPERLINK("https://www.openstreetmap.org/?mlat="&B${2 + i}&"&mlon="&C${2 + i}&"#map=15/"&B${2 + i}&"/"&C${2 + i},"VER"))`]));
   }
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'buscarCoordenadas').forEach(t => ScriptApp.deleteTrigger(t));   // restos de la versión anterior
