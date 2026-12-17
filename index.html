@@ -883,9 +883,9 @@ async function api(body) {
   const timer=ctl?setTimeout(()=>ctl.abort(),75000):null;let txt;
   try{
     const r=await fetch(u,{method:'POST', cache:'no-store', credentials:'omit',body:JSON.stringify({...body,k:S.cfg.k}),signal:ctl?.signal});
-    if(!r.ok)throw Error('network HTTP '+r.status);
+    if(!r.ok)throw Error('HTTP_'+r.status);
     txt=await r.text();
-  }catch(e){throw Error('network: '+(e.name==='AbortError'?'timeout':'No se pudo completar la consulta'));}
+  }catch(e){if(/^HTTP_/.test(e.message))throw e;throw Error(navigator.onLine===false?'OFFLINE':e.name==='AbortError'?'TIMEOUT':'NETWORK');}
   finally{clearTimeout(timer);}
   let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('NOJSON'); }   // Google devolvió una página (permisos de la implementación)
   if(!j||typeof j.ok!=='boolean')throw Error('NOJSON');
@@ -893,7 +893,7 @@ async function api(body) {
   return j;
 }
 /* fallos que se arreglan solos al reintentar (sin internet, Google ocupado…): lo pendiente se queda en la cola */
-const esPasajero = e => /CLAVE|DIRECCION|NOJSON|OCUPADO|fetch|network|Load failed|timeout|tiempo de espera|lock|Servic/i.test(String(e && e.message || e));
+const esPasajero = e => /CLAVE|DIRECCION|NOJSON|OCUPADO|HTTP_|OFFLINE|TIMEOUT|fetch|network|Load failed|timeout|tiempo de espera|lock|Servic/i.test(String(e && e.message || e));
 let sincronizando = false, repetir = false;
 // Solo eliminar operaciones confirmadas y tras conservar los rechazos.
 function confirmarLote(lote,hechos){
@@ -973,15 +973,14 @@ async function sincronizar(mostrar) {
     S.pend.forEach(aplicarLocal);   // lo apuntado mientras se descargaban los datos
     store.set('cache', Object.assign({ salidas: j.salidas, listas: j.listas, hora: j.hora, excel: j.excel || null, coords: S.coords }, { version: j.version, t: j.t }));
     guardarCopiaLocal();
-    S.ultimaSync = new Date(); S.online = true; recalcular();
+    S.ultimaSync = new Date(); S.online = true; S.errorConexion = ''; recalcular();
     if (mostrar) toast('Datos al día');
     if (editando() || (igual && !mostrar)) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
   } catch (e) {
     S.online = false;
     const m = String(e.message);
-    if (m.includes('CLAVE')) toast('La clave de conexión no es correcta. Revísala en Ajustes.');
-    else if (m === 'NOJSON') toast('Google ha devuelto una página en vez de los datos: en la implementación, «Quién tiene acceso» tiene que ser «Cualquier usuario».');
-    else if (mostrar) toast('Sin conexión. Lo guardado se enviará después.');
+    S.errorConexion = m;
+    if (mostrar) toast(diagnosticoConexion(m));
   }
   sincronizando = false; pintarEstado();
   if (repetir && S.online && S.pend.length) sincronizar();
@@ -1048,15 +1047,25 @@ function listaPorAnios(arr, q) {
   }
   return html;
 }
+function diagnosticoConexion(m) {
+  if (/CLAVE/.test(m)) return 'Clave incorrecta. Revisa Ajustes.';
+  if (/DIRECCION/.test(m)) return 'Dirección incorrecta. Usa la URL /exec de Apps Script.';
+  if (/NOJSON|HTTP_401|HTTP_403/.test(m)) return 'Google no devuelve los datos. Revisa permisos y URL de la implementación.';
+  if (/HTTP_404|HTTP_410/.test(m)) return 'Implementación no encontrada. Revisa la URL /exec.';
+  if (/OFFLINE/.test(m)) return 'El dispositivo no tiene Internet.';
+  if (/TIMEOUT/.test(m)) return 'Google tarda demasiado en responder. Reintenta.';
+  return 'No se pudo contactar con Google. Los cambios pendientes se conservan.';
+}
 function pintarEstado(modo) {
   let txt, cls = '';
   if (S.demo) { txt = 'Prueba'; cls = 'pend'; }
   else if (!S.cfg) { txt = 'Sin conectar'; cls = 'off'; }
   else if (modo === 'sync') txt = 'Actualizando…';
   else if (S.pend.length) { txt = S.pend.length + ' por enviar'; cls = 'pend'; }
-  else if (!S.online) { txt = 'Sin conexión'; cls = 'off'; }
+  else if (!S.online) { txt = /NOJSON|HTTP_401|HTTP_403|HTTP_404|HTTP_410|CLAVE|DIRECCION/.test(S.errorConexion || '') ? 'Revisar Google' : navigator.onLine === false ? 'Sin Internet' : 'Error de conexión'; cls = 'off'; }
   else txt = 'Al día';
   ['#syncPill', '#syncPill2'].forEach(id => { const p = $(id); if (!p) return; p.classList.remove('pend', 'off'); if (cls) p.classList.add(cls); p.querySelector('.syncTxt').textContent = txt; });
+  const d = $('#aDiagnostico'); if(d) d.textContent = (S.errorConexion ? diagnosticoConexion(S.errorConexion) : S.ultimaSync ? 'Conexión comprobada correctamente.' : 'Conexión todavía no comprobada.') + ' · ' + S.pend.length + ' operaciones pendientes.';
   const f = $('#sideFoot'); if (f) f.textContent = 'Arsenal Mendi Taldea' + (S.ultimaSync ? ' · actualizado ' + S.ultimaSync.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '');
 }
 
@@ -1838,6 +1847,7 @@ function vAjustes() {
       <div class="field"><label for="aUrl">Dirección del script</label><input id="aUrl" value="${esc(S.cfg?.url || '')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
       <div class="field"><label for="aK">Clave</label><input type="password" autocomplete="off" id="aK" value="${esc(S.cfg?.k || '')}"></div>
       <div class="row"><button type="button" class="btn fir" id="aSave">Guardar y actualizar</button><button type="button" class="btn" id="aSync">Actualizar ahora</button></div>
+      <p class="small muted" id="aDiagnostico" role="status"></p><button type="button" class="btn wide" id="aTest">Comprobar conexión sin enviar cambios</button><button type="button" class="btn wide" id="aBackup">Descargar cambios pendientes</button><p class="small muted">La copia contiene datos personales. Guárdala en un lugar privado.</p>
       <p class="small muted" style="margin:0">${S.ultimaSync ? 'Última actualización: ' + S.ultimaSync.toLocaleString('es-ES') : ''}${S.pend.length ? ' · ' + S.pend.length + ' cambios por enviar' : ''}</p>
     </section>
     <section class="panel"><h3>Pantalla y objetivo</h3>
@@ -1851,6 +1861,16 @@ function vAjustes() {
   $('#aObj').onchange = e => { store.set('objetivo', +e.target.value || 0); toast('Objetivo guardado'); };
   $('#aSave').onclick = () => { if (!guardarConexion({url:$('#aUrl').value.trim(), k:$('#aK').value.trim()})) return; history.replaceState(null,'',location.pathname); vAjustes(); sincronizar(true); };
   $('#aSync').onclick = () => sincronizar(true);
+  $('#aTest').onclick = async () => {
+    const b = $('#aTest'); b.disabled = true;
+    try { const j = await api({lectura:true,ops:[],datos:true}); if(!Array.isArray(j.salidas)) throw Error('NOJSON'); toast('Google responde correctamente. No se han enviado cambios pendientes.'); }
+    catch(e) { toast(diagnosticoConexion(String(e.message))); }
+    finally { b.disabled = false; }
+  };
+  $('#aBackup').onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({fecha:new Date().toISOString(),pendientes:S.pend},null,2)],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download='mendiak-pendientes.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   $('#aBack').onclick = () => irA('resumen');
 }
 
