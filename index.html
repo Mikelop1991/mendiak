@@ -643,6 +643,21 @@ nav.tabs button.add .plus svg{color:white}
 .dhead .when{opacity:1}.dhead.topo .paisaje{opacity:.52}
 @media(min-width:1180px){.hero .hola small{max-width:205px}}
 
+
+/* v28: controles nativos de fecha y ajuste del formulario en Safari/iOS. */
+.form-card,.view,.field { min-width:0; max-width:100%; }
+.form-card,.field { grid-template-columns:minmax(0,1fr); }
+.field input,.field select,.field textarea { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+input[type="date"] { display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+input[type="date"]::-webkit-date-and-time-value { min-width:0; max-width:100%; text-align:left; }
+input[type="date"]::-webkit-datetime-edit { min-width:0; padding:0; }
+@media (max-width:600px) {
+  .form-card { padding:16px; gap:14px; }
+  .view { gap:14px; }
+  .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .brand { gap:8px; }
+  .brand .name b { font-size:clamp(16px,5vw,22px); letter-spacing:.08em; }
+}
 </style>
 </head>
 <body>
