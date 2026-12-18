@@ -1,5 +1,5 @@
 // mendiak: solo recursos públicos, sin datos ni credenciales de Google.
-const CACHE='mendiak-v30';
+const CACHE='mendiak-v30-visual1';
 const BASE=['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const PREFIJO='mendiak-';
 self.addEventListener('install',e=>{

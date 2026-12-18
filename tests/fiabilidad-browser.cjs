@@ -25,8 +25,16 @@ async function check(browser,base,mobile){
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('.pulso .activo').first().click();
  await page.waitForFunction(()=>!!S.q);
- await page.evaluate(()=>irA("ajustes"));
+ await page.locator('.preferencias:visible').click();
  await page.locator('#estadoLocal').waitFor();
+ for(const modo of ['dark','light','auto']){
+   const control=page.locator('[data-modo="'+modo+'"]');
+   await control.click();
+   assert.equal(await control.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme||'auto'),modo);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ }
+ console.log('Navegación y selector de apariencia verificados');
  assert.match(await page.locator('#estadoLocal').textContent(),/pendientes/);
  await page.locator('nav.tabs [data-tab="montes"]').click();
  await page.locator('#planMontes summary').click();await page.locator('#planNombre').fill('Monte pendiente ficticio');await page.locator('#planFecha').fill('2027-01-15');await page.locator('#planForm button[type=submit]').click();
