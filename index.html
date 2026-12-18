@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700&family=Archivo:wdth,wght@62..125,600;62..125,800;62..125,900&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700&family=Archivo:wdth,wght@62..125,600;62..125,800;62..125,900&display=swap">
 <style>
 /* Layout: Móvil una columna + pestañas abajo; tablet columna ancha; escritorio (≥1180px) barra lateral + lista + panel fijo.
    Identidad: bandera del Arsenal Mendi Taldea (azul y plata, títulos romanos) + alta montaña (blanco, cielo, cifras grandes). */
@@ -755,9 +755,9 @@ body button:active{scale:.98}
  @keyframes entrada{from{opacity:.55;translate:0 5px}}
  @keyframes crecer{from{transform:scaleY(.08)}}}
 @media(max-width:1179px){
- :root{--tab-h:60px;--barra:calc(var(--tab-h) + 9px + env(safe-area-inset-bottom,0px))}
- html{scroll-padding-bottom:var(--barra);-webkit-text-size-adjust:100%}
- body{padding-bottom:var(--barra)}
+ :root{--tab-h:60px;--alto-nav:calc(var(--tab-h) + 9px + env(safe-area-inset-bottom,0px))}
+ html{scroll-padding-bottom:var(--alto-nav);-webkit-text-size-adjust:100%}
+ body{padding-bottom:var(--alto-nav)}
  main#app{padding-bottom:16px}
  body nav.tabs{position:fixed;inset:auto 0 0;width:100%;max-width:none;box-sizing:border-box;margin:0;
  padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
@@ -769,7 +769,9 @@ body button:active{scale:.98}
  @media(orientation:landscape){body{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}}
 
  body nav.tabs button[data-tab]{border-radius:22px;gap:4px;min-width:0;white-space:normal;font:600 clamp(11px,3.2vw,13px)/1.2 var(--ui);padding:3px 1px;color:var(--suave)}
- body nav.tabs button[data-tab].on{color:var(--tono);box-shadow:none;background:var(--suelo);font-weight:760}
+ body nav.tabs button[data-tab].on{color:var(--tono);background:var(--suelo);font-weight:760;position:relative;box-shadow:none}
+ body nav.tabs button[data-tab].on::after{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:4px;background:currentColor;left:calc(50% - 12px)}
+ body nav.tabs button[data-tab]:active{background:var(--suelo)}
  body nav.tabs button.on:before{display:none}
  body nav.tabs button[data-tab] svg{width:22px;height:22px}
  body nav.tabs button.plus span.ico,body nav.tabs button.add .plus{border-radius:24px;width:44px;height:29px;background:var(--accion);color:white;box-shadow:none;margin:0;transform:none;translate:none}
@@ -1620,7 +1622,7 @@ async function compartir(s) {
   if (!s) return; const t = textoSalida(s);
   if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); toast('Texto copiado. Pégalo en WhatsApp.'); }
-  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
+  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener,noreferrer'); }
 }
 function detalle(id) {
   const s = S.salidas.find(x => String(x.id) === String(id)); if (!s) return;
@@ -1839,8 +1841,8 @@ function vMontes() {
 let mapa = null, capaMontes = null;
 function cargarLeaflet() {
   if (window.L) return Promise.resolve();
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
-  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.crossOrigin='anonymous'; css.integrity='sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'; css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.crossOrigin='anonymous'; s.integrity='sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'; s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
 }
 /* colores del mapa por altitud: de frío a cálido, que destacan sobre el verde y marrón del relieve */
 const COLOR_MAPA = ['#20b2c8', '#3a6ee0', '#8a45d4', '#d4338a', '#e1302b'];
@@ -2198,6 +2200,7 @@ function cargarScript(src) { return new Promise((ok, ko) => { if (window.XLSX) r
     s.crossOrigin='anonymous';
     s.integrity=src.includes('autotable')?'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3':'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
   }
+  if(src==='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'){s.crossOrigin='anonymous'; s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; }
   s.src=src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 async function exportar() {
   if (S.demo) { toast('En la versión de prueba no se puede descargar. En la app real sí.'); return; }
