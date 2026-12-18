@@ -755,8 +755,20 @@ body button:active{scale:.98}
  @keyframes entrada{from{opacity:.55;translate:0 5px}}
  @keyframes crecer{from{transform:scaleY(.08)}}}
 @media(max-width:1179px){
- body nav.tabs{bottom:calc(9px + env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-width:580px;margin:auto;padding:5px;border:1px solid var(--borde);border-radius:28px;background:var(--base);box-shadow:0 7px 34px #0f172a2b;--tab-h:62px}
- body nav.tabs button[data-tab]{border-radius:22px;gap:4px;min-width:0;white-space:normal;font:600 .72rem/1.1 var(--ui);padding:3px 1px;color:var(--suave)}
+ :root{--tab-h:60px;--barra:calc(var(--tab-h) + 9px + env(safe-area-inset-bottom,0px))}
+ html{scroll-padding-bottom:var(--barra);-webkit-text-size-adjust:100%}
+ body{padding-bottom:var(--barra)}
+ main#app{padding-bottom:16px}
+ body nav.tabs{position:fixed;inset:auto 0 0;width:100%;max-width:none;box-sizing:border-box;margin:0;
+ padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+ border:0;border-top:1px solid var(--borde);border-radius:0;background:var(--base);box-shadow:0 -3px 14px #0f172a0c}
+ body nav.tabs button[data-tab]{appearance:none;height:var(--tab-h);touch-action:manipulation;transform:none;transition:background-color .15s,color .15s}
+ body nav.tabs button[data-tab] svg{flex:none;display:block}
+ body nav.tabs button.add.on .plus{rotate:none}
+ @media(max-height:500px){:root{--tab-h:48px}body nav.tabs button[data-tab]{gap:2px}}
+ @media(orientation:landscape){body{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}}
+
+ body nav.tabs button[data-tab]{border-radius:22px;gap:4px;min-width:0;white-space:normal;font:600 clamp(11px,3.2vw,13px)/1.2 var(--ui);padding:3px 1px;color:var(--suave)}
  body nav.tabs button[data-tab].on{color:var(--tono);box-shadow:none;background:var(--suelo);font-weight:760}
  body nav.tabs button.on:before{display:none}
  body nav.tabs button[data-tab] svg{width:22px;height:22px}
@@ -2309,7 +2321,7 @@ function confirmar(msg) {
 }
 /* cambio de pantalla o de mes con un fundido suave (solo donde el navegador lo permite; si no, igual que antes) */
 function transicion(fn, dir) {
-  if (!document.startViewTransition || sinMovimiento() || document.hidden) return fn();
+  if (matchMedia("(max-width:1179px)").matches || !document.startViewTransition || sinMovimiento() || document.hidden) return fn();
   document.documentElement.dataset.vt = dir || 'fundido';
   const t = document.startViewTransition(fn);
   // WebKit rechaza ready si el usuario cambia de pestaña durante la animación.
