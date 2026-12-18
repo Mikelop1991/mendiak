@@ -6,7 +6,7 @@
  * Primera vez: ejecuta la función `configurar` (botón ▶ arriba) y copia la clave que sale en el registro.
  *
  * EXCEL BONITO EN DRIVE: sube "MENDIAK_plantilla.xlsx" a tu Drive (sin convertir) y ejecuta una vez
- * `activarExcelAutomatico`. Crea "Mendiak Carlos.xlsx" junto a la plantilla y lo rehace cada hora si hubo cambios.
+ * `activarExcelAutomatico`. Crea "Mendiak.xlsx" junto a la plantilla y lo rehace cada hora si hubo cambios.
  */
 
 const HOJA_SALIDAS = 'Salidas';
@@ -47,6 +47,27 @@ function subirVersion_() { PropertiesService.getScriptProperties().setProperty('
 /** Se ejecuta solo al editar la hoja a mano: así la app se entera del cambio. */
 function onEdit() { try { subirVersion_(); } catch (err) { /* sin permiso en este contexto: la app refresca igual cada 10 min */ } }
 
+// Comparar antes de escribir, dentro del bloqueo. Los clientes anteriores
+// siguen enviando operaciones sin instantánea.
+function conflictos_(ops, leer) {
+  const bloqueados = new Set();
+  if (!ops.some(op => op && Array.isArray(op.anterior))) return bloqueados;
+  const filas = new Map(leer().map(f => [String(f[0]), f]));
+  const grupos = new Set();
+  const id = op => String(op.id || (op.salida && op.salida.id) || '');
+  const grupo = op => {
+    return id(op);
+  };
+  ops.forEach(op => {
+    if (!op || !Array.isArray(op.anterior)) return;
+    const actual = filas.get(id(op));
+    if (!actual && op.accion === 'borrar') return;
+    if (JSON.stringify(actual) !== JSON.stringify(op.anterior)) grupos.add(grupo(op));
+  });
+  ops.forEach(op => { if (op && grupos.has(grupo(op))) bloqueados.add(op); });
+  return bloqueados;
+}
+
 function doPost(e) {
   return responder_(() => {
     const p = JSON.parse(e.postData.contents);
@@ -54,8 +75,23 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(20000)) throw new Error('OCUPADO');
     try {
+      // La ruta abreviada nunca acepta escrituras junto con una lectura.
+      if (p.lectura === true) {
+        if (!Array.isArray(p.ops) || p.ops.length) throw Error('Lectura incompatible con cambios');
+        if (p.accion === 'excel') return Object.assign({ok:true}, generarExcel());
+        const version = version_();
+        const base = {ok:true, lecturaPost:true, version, hora:new Date().toISOString()};
+        if (p.v && p.v === version) return Object.assign(base, {sinCambios:true});
+        return Object.assign(base, datos_());
+      }
       // cada cambio por separado: si uno falla, los demás se guardan igual y la app sabe cuál no entró
-      const hechos = (p.ops || [p]).map(op => {
+      const ops = p.ops || [p];
+      let conflictos;
+      try { conflictos = conflictos_(ops, leerSalidas_); }
+      catch (err) { throw Error('OCUPADO: no se pudo verificar el estado anterior'); }
+      const hechos = ops.map(op => {
+        if (conflictos.has(op)) return {ok:false, accion:op.accion,
+          error:'Conflicto de edición. Revisa los cambios rechazados en Ajustes.'};
         try { return Object.assign({ ok: true }, aplicar_(op)); }
         catch (err) { return { ok: false, accion: op && op.accion, error: String(err.message || err) }; }
       });
@@ -107,10 +143,15 @@ function aplicar_(op) {
 }
 
 /** Revisa lo que llega de la app antes de escribirlo en la hoja. */
+function fechaReal_(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const d = new Date(valor + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === valor;
+}
+
 function limpiar_(s) {
   if (!s) throw new Error('Salida vacía');
-  const fecha = /^\d{4}-\d{2}-\d{2}$/;
-  if (!fecha.test(String(s.fecha || ''))) throw new Error('Fecha no válida');
+  if (!fechaReal_(s.fecha)) throw new Error('Fecha no válida');
   const monte = String(s.monte || '').trim();
   if (!monte) throw new Error('Falta el monte');
   const o = {};
@@ -119,7 +160,7 @@ function limpiar_(s) {
     o[c] = (x === undefined || x === null) ? '' : (typeof x === 'string' ? x.trim().slice(0, 1000) : x);
   });
   o.monte = monte.slice(0, 200);
-  if (o.fechaFin && !fecha.test(String(o.fechaFin))) o.fechaFin = '';
+  if (o.fechaFin && !fechaReal_(o.fechaFin)) throw new Error('Fecha final no válida');
   return o;
 }
 
@@ -141,7 +182,7 @@ function leerListas_() {
   const col = i => v.map(r => r[i]).filter(x => x !== '' && x !== null);
   const pares = (a, b) => v.filter(r => r[a] !== '' && r[b] !== '').map(r => [String(r[a]), String(r[b])]);
   return {
-    propietario: col(0)[0] || 'Carlos',
+    propietario: col(0)[0] || '',
     companeros: col(1),
     aliasComp: pares(3, 4),
     aliasMonte: pares(6, 7),
@@ -158,6 +199,8 @@ function aFila_(s) {
       const p = String(x).split('-');
       return new Date(+p[0], +p[1] - 1, +p[2]);
     }
+    // Sheets interpreta como fórmula las cadenas que comienzan con igual.
+    if (typeof x === 'string' && x.startsWith('=')) return "'" + x;
     return x;
   });
 }
@@ -187,7 +230,7 @@ function responder_(fn) {
 
 /* ====================== Excel bonito en Drive ====================== */
 const PLANTILLA = 'MENDIAK_plantilla.xlsx';
-const NOMBRE_EXCEL = 'Mendiak Carlos.xlsx';
+const NOMBRE_EXCEL = 'Mendiak.xlsx';
 const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /** Ejecútala una vez: genera el Excel, lo rehace cada hora si hubo cambios y guarda una copia de la hoja cada semana. */

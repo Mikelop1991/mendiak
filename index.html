@@ -4,12 +4,12 @@
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mendiak Carlos</title>
+<title>Mendiak</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#102f40">
+<meta name="theme-color" content="#103b33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mendiak Carlos">
+<meta name="apple-mobile-web-app-title" content="Mendiak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -662,18 +662,218 @@ input[type="date"]::-webkit-datetime-edit { min-width:0; padding:0; }
 .brand .name .owner-version>span{margin:0}
 .brand .name .app-version{font:600 10px var(--font-body);letter-spacing:0;text-transform:none;opacity:.8;white-space:nowrap}
 </style>
+<style>
+#app .pulso{grid-column:1/-1;min-width:0;display:block;text-align:left;background:linear-gradient(125deg,#12405a,#206479);color:white;border-radius:20px;padding:15px 17px;margin-bottom:12px;line-height:1.35;overflow-wrap:anywhere}
+.pulso header,.pulso .linea{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;color:inherit;padding:0;box-shadow:none;font-size:.86rem}
+.grupoMontes{display:grid;place-items:center;background:#144559;color:white;border:2px solid white;border-radius:50%;font-weight:bold}
+.pulso summary::before{content:'＋';margin-right:8px}
+.pulso details[open] summary::before{content:'−'}
+.sheet .sheet-head{gap:10px;padding-block:8px}
+.sheet .x,.sheet .chip{min-height:44px;min-width:44px}
+.sheet :is(input,textarea,select){scroll-margin:20px}
+.sheet h2,.sheet .chip,.detail .kv dd{overflow-wrap:anywhere;min-width:0}
+.sheet:focus{outline:none}
+@media(max-width:480px){.sheet input:not([inputmode=decimal]),.sheet select,.sheet textarea{font-size: max(16px,1rem)}}
+.pulso strong{font-size:1.13rem;letter-spacing:-.02em}
+.pulso button{color:inherit;background:#ffffff1a;border:1px solid #ffffff50;min-height:44px;border-radius:15px;padding:6px 12px;font:inherit;cursor:pointer}
+.pulso .linea{padding-top:7px}
+.pulso .linea b{font-variant-numeric:tabular-nums}
+.pulso .cinta{display:flex;gap:3px;height:9px;border-radius:9px;overflow:hidden;margin:12px 0 4px}
+.pulso details,.pulso details summary{color:white;background:transparent}
+.pulso summary{cursor:pointer;padding:12px 0 4px;font-size:.88rem}
+.pulso .meses{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+.pulso .meses button{padding:5px 0;font-size:.77rem;border-radius:10px}
+.pulso .meses b{display:block;font-size:1rem}
+.pulso .meses .activo{background:#ffdf9c;color:#163444}
+.pulso small{display:block;margin-top:6px;font-size:.81rem}
+#app .edicion{padding:16px;border:1px solid var(--borde);border-left:5px solid var(--tono);border-radius:16px;background:var(--base);color:var(--ink);margin:14px 0;line-height:1.5}
+.edicion output{display:block;font-weight:600}
+:focus-visible{outline:3px solid var(--tono);outline-offset:3px}
+.pulso :focus-visible{outline-color:white}
+@media(min-width:950px){#app>.actividad:has(.pulso){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}#app>.actividad .pulso{grid-row:1/3;grid-column:1;margin:0}#app>.actividad :is(h3,#actividad){grid-column:2}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition-duration:0s!important;animation-duration:.01ms!important}}
+</style>
+<style>
+:root{--ui:system-ui,-apple-system,"Segoe UI",sans-serif;--lienzo:var(--bg);--suelo:var(--surface-2);--lateral:#103b33;--accion:#186349;--radio:22px;--boton:16px;--barra:#80b89c;--titulo:Georgia,serif;--bg:#f4f4ed;--surface:#fffefa;--surface-2:#e1eee5;--ink:#172f2b;--muted:#50695f;--line:#dce4da;--tono:#186149;--fir:#17523e;--fir-2:#1d6b52;--ochre:#b35b14;--ochre-soft:#ffebcd}
+:root[data-theme="dark"]{--bg:#0e1b19;--surface:#172925;--surface-2:#263f36;--ink:#edf5ed;--muted:#b3cabf;--line:#335147;--tono:#90dfbc;--fir-2:#91dcb7;--ochre:#ffcb88;--ochre-soft:#473224}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1b19;--surface:#172925;--surface-2:#263f36;--ink:#edf5ed;--muted:#b3cabf;--line:#335147;--tono:#90dfbc;--fir-2:#91dcb7;--ochre:#ffcb88;--ochre-soft:#473224}}
+/* Superficies, jerarquía y controles de la edición visual */
+body{background:var(--lienzo);font-family:var(--ui);color:var(--ink);-webkit-font-smoothing:antialiased}
+html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#app{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+#app :is(h2,h3),.sheet h2{letter-spacing:-.032em;line-height:1.16;text-wrap:balance}
+#app h2,.sheet h2{font-family:var(--titulo);font-weight:750;font-size:clamp(1.38rem,4vw,1.8rem)}
+#app :is(.panel,.edicion,.libreta,.cuaderno,.flista,.detail,.cal-pagos,.actividad,.card),body .sheet{
+ border:1px solid var(--borde);border-radius:var(--radio);background:var(--base);box-shadow:0 6px 26px #14223c08;min-width:0}
+#app .panel{padding:clamp(16px,3vw,26px)}
+#app .panel h3{color:var(--ink);font:700 1.08rem/1.25 var(--ui);text-transform:none;letter-spacing:-.02em}
+#app .edicion{background:var(--suelo);border:none;box-shadow:none;padding:22px}
+#app .edicion output{color:var(--tono)}
+body :is(.sheet,#app) :is(.field input:not([type=checkbox],[type=radio]),select,textarea,input[type=search]){
+ border:1px solid var(--borde);background:var(--lienzo);border-radius:var(--boton);min-height:48px;color:var(--ink);max-width:100%}
+body :is(.sheet,#app) .field input[inputmode=decimal]{background:transparent;border:none}
+body :is(.sheet,#app) :is(input,textarea,select):focus{outline:3px solid color-mix(in srgb,var(--tono) 40%,transparent);outline-offset:1px}
+body :is(.sheet,#app) :is(.btn,.chip,.alternar){border-radius:var(--boton);font-family:var(--ui);font-weight:650;letter-spacing:-.01em}
+body :is(.sheet,#app) .chip:not(.on){color:var(--ink);background:var(--suelo);border:1px solid transparent}
+body :is(.sheet,#app) .chip.on,body :is(.sheet,#app) .btn:is(.go,.fir){background:var(--accion);color:white;border-color:transparent}
+body .sheet{padding:16px clamp(16px,4vw,28px) calc(22px + env(safe-area-inset-bottom));border-radius:var(--radio) var(--radio) 0 0;box-shadow:0 -16px 70px #080e2526}
+body .sheet .sheet-head{padding-bottom:16px;border-bottom:1px solid var(--borde);margin-bottom:16px}
+body .sheet .x{background:var(--suelo);color:var(--ink);border:0;border-radius:50%}
+body .field>label,body .field>.lab{font:650 .91rem/1.5 var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}
+#app .mov{padding-block:15px;border-bottom:1px solid var(--borde);font-family:var(--ui)}
+#app .mov .d{color:var(--tono);font-weight:700}
+#app .mov .i{font-weight:750}
+#app :is(.seg,.filtro){border-radius:var(--boton);background:var(--suelo);padding:4px;max-width:100%}
+#app :is(.seg,.filtro) button{border-radius:var(--boton);min-height:40px}
+#app :is(.seg,.filtro) button.on{background:var(--accion);color:white}
+#app :is(.cifra,.kpi){border-radius:var(--boton);background:var(--suelo);padding:15px 10px;border:none}
+#app :is(.cifra,.kpi) b{font-variant-numeric:tabular-nums;letter-spacing:-.035em;overflow-wrap:anywhere}
+#app .actividad h3{font:720 1rem/1.24 var(--ui);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+#app .actividad .alternar{background:var(--suelo);color:var(--tono);min-height:38px}
+#app #actividad button{position:relative;grid-template-rows:auto 40px auto;font-size:.76rem;gap:4px;padding-block:6px;border-radius:12px}
+#app #actividad button i{border-radius:16px;width:50%;max-width:30px}
+#app #actividad button:last-child{background:var(--suelo)}
+#app #actividad button strong{font-weight:650;font-size:.78rem}
+#app .pulso{margin:0;padding:0;background:none;color:var(--ink);border-radius:0}
+#app .pulso header{gap:6px}
+#app .pulso header strong{font:720 1.08rem/1.25 var(--ui);letter-spacing:-.03em}
+#app .pulso header button{font:650 .82rem/1.2 var(--ui);color:var(--tono);border:none;background:none;padding:6px;min-height:44px}
+#app .pulso details summary{color:var(--tono);padding-top:6px;font-size:.85rem}
+#app .pulso details{color:var(--ink)}
+#app .pulso :focus-visible{outline-color:var(--tono)}
+#app .pulso .linea{font-size:.87rem;font-weight:500;gap:8px}
+#app .pulso .linea b{text-align:right}
+#app .pulso small{color:var(--suave)}
+body .demo,body .demo-banner{background:var(--suelo);color:var(--ink);font:560 .75rem/1.32 var(--ui);padding:6px 12px;text-align:center}
+body .demo-banner .wrap{padding:0}
+body .empty,body .vacio{padding:28px 20px;background:var(--suelo);border-radius:var(--radio);color:var(--suave)}
+body button:active{scale:.98}
+@media(hover:hover){#app :is(.cat,.mov,.card,.mrow,.chip,.btn,.sobrebtn):hover{box-shadow:0 0 0 2px var(--tono);position:relative;z-index:1}}
+@media(prefers-reduced-motion:no-preference){
+ #app :is(.panel,.actividad,.edicion){animation:entrada .24s ease-out}
+ #app #actividad i{animation:crecer .38s ease-out;transform-origin:bottom}
+ @keyframes entrada{from{opacity:.55;translate:0 5px}}
+ @keyframes crecer{from{transform:scaleY(.08)}}}
+@media(max-width:1179px){
+ body nav.tabs{bottom:calc(9px + env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-width:580px;margin:auto;padding:5px;border:1px solid var(--borde);border-radius:28px;background:var(--base);box-shadow:0 7px 34px #0f172a2b;--tab-h:62px}
+ body nav.tabs button[data-tab]{border-radius:22px;gap:4px;min-width:0;white-space:normal;font:600 .72rem/1.1 var(--ui);padding:3px 1px;color:var(--suave)}
+ body nav.tabs button[data-tab].on{color:var(--tono);box-shadow:none;background:var(--suelo);font-weight:760}
+ body nav.tabs button.on:before{display:none}
+ body nav.tabs button[data-tab] svg{width:22px;height:22px}
+ body nav.tabs button.plus span.ico,body nav.tabs button.add .plus{border-radius:24px;width:44px;height:29px;background:var(--accion);color:white;box-shadow:none;margin:0;transform:none;translate:none}
+ body nav.tabs button.plus.on span.ico{background:transparent;height:22px}
+ body nav.tabs button.plus.on span.ico svg{color:var(--tono)!important}
+}
+@media(min-width:1180px){
+ body nav.tabs{background:var(--lateral);color:white;border:0}
+ body nav.tabs:before{color:#fff;font:750 1.24rem/1.25 var(--titulo)}
+ body nav.tabs button[data-tab]{color:#e1e6f4;border-radius:var(--boton);min-height:52px;font-weight:600}
+ body nav.tabs button[data-tab].on{background:#ffffff24;box-shadow:none;color:white}
+ body nav.tabs button[data-tab]:hover{background:#ffffff18}
+ body nav.tabs button[data-tab] svg{color:inherit}
+ body nav.tabs .plus span.ico{background:#ffffff18}
+ #app{padding-bottom:48px}
+}
+body header.top.topo,body nav.tabs .side-brand.topo{background:var(--lateral);color:white;border:none}
+.brand .name b{font:800 1.27rem/1.1 var(--ui);letter-spacing:-.04em}
+#app .hero.topo{padding:0;background:none;box-shadow:none;border:0;overflow:visible;gap:14px}
+#app .cumbre-portada{margin:0 0 -41px;padding:124px 20px 48px;display:flex;flex-direction:column;justify-content:end;min-height:260px;background:#143d35;border-radius:28px}
+.alba{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#app .cumbre-portada:after{background:linear-gradient(0deg,#092a25 0%,#082922c9 24%,transparent 63%)}
+#app .hero .club{font:700 .66rem/1.3 var(--ui);color:#164135;background:#fff4d9e8;padding:8px 12px;border-radius:30px;position:absolute;top:15px;left:15px;letter-spacing:.12em}
+#app .hero .hola{font:700 clamp(1.95rem,7.8vw,3rem)/1.08 var(--titulo);max-width:none;letter-spacing:-.045em;text-shadow:0 2px 9px #0e292d70}
+#app .hero .hola small{font:540 .91rem/1.4 var(--ui);max-width:none;margin-top:7px;letter-spacing:0}
+#app .hero .search{margin-inline:14px}
+#app .hero .search input{background:var(--base);border:none;border-radius:24px;padding-block:14px;font-size:1rem;min-height:52px}
+#app .hero .season{order:0;gap:0;overflow:hidden;background:var(--lateral);border-radius:21px;padding:16px 4px}
+#app .hero .season div{background:none;border-radius:0;padding:3px;border-right:1px solid #ffffff30}
+#app .hero .season div:last-child{border:0}
+#app .hero .season b{color:#fff2cd;font:750 clamp(1.15rem,4.6vw,1.65rem)/1.2 var(--ui)}
+#app .hero .season span{color:#d7eae2;font-size:.73rem}
+#app .hero .actividad{padding:12px 16px 16px}
+#app .pulso header strong{font:700 1.35rem/1.1 var(--titulo)}
+#app .pulso .meses{margin:4px 0 12px;gap:6px}
+#app .pulso .meses button{border:0;background:var(--suelo);color:var(--suave);opacity:1;border-radius:14px;min-height:53px;font-weight:620}
+#app .pulso .meses .activo{color:white;background:var(--accion)}
+#app .pulso .meses .activo b{color:#ffdf91}
+#app .pulso small{border-bottom:1px solid var(--borde);padding-bottom:14px;margin-bottom:15px}
+#app .hero .chips{gap:7px} #app .hero #ultimaVisita{background:var(--accion);color:white}
+#app .hero .chip.ghost{color:var(--tono);border-radius:24px}
+#app .mapLink{position:absolute;right:14px;top:14px;background:#123d34;color:white;border:0;border-radius:24px;padding:10px 13px;font:650 .83rem/1.25 var(--ui);display:flex;align-items:center;gap:6px}
+#app .card .date{background:var(--suelo);padding:10px 4px;border-radius:13px;color:var(--tono)}
+#app .mrow{background:var(--base);border-radius:16px;margin-block:6px;border:1px solid var(--borde);overflow:hidden}
+body .detail .dhead{background:linear-gradient(130deg,#103832,#287361);color:#fff}
+#app #f .field{margin-bottom:16px}
+#app #f{padding:18px;background:var(--base);border:1px solid var(--borde);border-radius:22px}
+#app #f .field input{font-size:1rem}
+body nav.tabs button.add .plus{background:#f9b753;color:#12352c}
+@media(min-width:780px){#app .cumbre-portada{min-height:300px;padding-inline:30px}}
+@media(max-width:360px){#app .hero .club{font-size:.59rem;letter-spacing:.06em}#app .hero .actividad{padding-inline:10px}}
+body #app #f{padding:0;border:0;background:none}
+#f .form-card{padding:18px;border-radius:22px;border:1px solid var(--borde);box-shadow:none;background:var(--base)}
+#app #f .field{margin-bottom:3px}
+#f .form-card:before{display:block;color:var(--tono);font:750 .75rem/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase}
+#f .form-card:first-child:before{content:'01   /   Recorrido'}
+#f .form-card:nth-child(2):before{content:'02   /   Grupo y modalidad'}
+#app .hero .search{z-index:1}
+#app .hero .search input::placeholder{color:var(--suave)}
+body nav.tabs button.add .plus{border-radius:16px;background:#ffbc5f;color:#16352b}
+body #app .kpi .v{color:var(--tono)}
+body .top .wrap{gap:8px}
+body .top .brand{margin-right:auto;min-width:0}
+.preferencias{width:42px;height:42px;background:#ffffff16;border:none;display:grid;place-items:center;flex:none;border-radius:50%;color:white}
+body nav.tabs .side-brand button.preferencias{display:flex;align-items:center;width:100%;height:auto;min-height:44px;background:transparent;gap:12px;padding:8px;color:white}
+@media(max-width:370px){body .top .brand img{display:none}.brand .name b{font-size:1.04rem}body .top .wrap{gap:4px}body .top .pill{padding-inline:7px}}
+body nav.tabs button.add .plus svg{color:#123d32}
+</style>
+<style>
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+#app .temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.temas button{padding:10px 0;border-radius:14px;border:1px solid var(--borde);background:var(--lienzo);color:var(--ink);font:650 .83rem/1.5 var(--ui)}
+.temas button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tono);color:var(--tono)}
+.temas i{display:block;width:52px;height:34px;border-radius:7px;background:linear-gradient(to bottom,#50438b 28%,transparent 28%),linear-gradient(to right,#dbd7ff 28%,#fff 28%);margin:2px auto 6px;border:1px solid #83829a66}
+.temas [data-modo=dark] i{filter:brightness(.44)}
+.temas [data-modo=auto] i{background:linear-gradient(115deg,#fff 49%,#302d46 50%)}
+#app .view > :is(.kpis,.cifras){gap:12px}
+#app .view > :is(.kpis,.cifras)>div{padding:18px 15px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;box-shadow:none;overflow-wrap:anywhere;border-radius:var(--radio);min-width:0}
+#app .view > :is(.kpis,.cifras)>div :is(.v,b){font-size:clamp(1.3rem,4vw,1.8rem);line-height:1.13;letter-spacing:-.04em}
+#app .view > :is(.kpis,.cifras)>div :is(span,.k){font:600 .83rem/1.4 var(--ui);letter-spacing:0;text-transform:none;text-align:left}
+#app .view > :is(.kpis,.cifras)>div :is(.k,span){order:-1}
+#app .view > :is(.kpis,.cifras)>div:first-child{background:var(--lateral);color:white}
+#app .view > :is(.kpis,.cifras)>div:first-child :is(.k,.v,.d,b,span){color:white}
+#app .view > :is(.kpis,.cifras)>div:nth-child(n+3){background:var(--base);border:1px solid var(--borde)}
+#app .view > :is(.kpis,.cifras)>div .d{font-size:.77rem}
+#app .view .bq{background:var(--base);border:1px solid var(--borde);border-radius:var(--boton);padding:0 12px}
+#app .view .bq input[type=search]{border:0;background:transparent;min-width:0;font-size:.95rem;flex:1}
+#app .mcol i,#app .years button i,.rank .meter{border-radius:12px}
+#app .panel-head{gap:10px;flex-wrap:wrap}
+#app .mcol span{font-size:.71rem}
+@media(max-width:500px){
+ #app .meses:has(.mcol){overflow-x:auto;grid-template-columns:repeat(12,minmax(36px,1fr));padding-top:27px}
+ #app .view > :is(.kpis,.cifras)>div{padding:15px 12px}
+}
+body nav.tabs [data-tab].on svg{color:inherit}
+body .sheet .acciones button{min-height:48px}
+#app .cifra{overflow-wrap:anywhere;min-width:0}
+#app .cifras{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+@media(min-width:640px){#app .view>.cifras{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#app .years button{width:42px}
+#app .years button span{left:0;right:0}
+body .band .portada .casita{right:0}
+</style>
 </head>
 <body>
 <header class="top topo">
   <div class="wrap">
     <div class="brand">
       <img class="mark" src="icon-192.png" alt="" width="40" height="40">
-      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner1">Carlos</span><small class="app-version">v29</small></span></div>
+      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner1"></span><small class="app-version">v30</small></span></div>
     </div>
-    <button class="pill" id="syncPill" aria-live="polite" type="button"><span class="dot"></span><span class="syncTxt">…</span></button>
+    <button class="pill" id="syncPill" aria-live="polite" type="button"><span class="dot"></span><span class="syncTxt">…</span></button><button type="button" aria-label="Ajustes" class="preferencias"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
   </div>
 </header>
-<div class="demo-banner" id="demoBanner" hidden><div class="wrap">Versión de prueba con los datos reales: lo que añadas o cambies aquí no se guarda.</div></div>
+<div class="demo-banner" id="demoBanner" hidden><div class="wrap">Modo de prueba · Los cambios no se guardan.</div></div>
 
 <main class="wrap" id="app"></main>
 
@@ -681,12 +881,12 @@ input[type="date"]::-webkit-datetime-edit { min-width:0; padding:0; }
   <div class="side-brand topo">
     <div class="brand">
       <img class="mark" src="icon-192.png" alt="" width="40" height="40">
-      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner2">Carlos</span><small class="app-version">v29</small></span></div>
+      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner2"></span><small class="app-version">v30</small></span></div>
     </div>
-    <button class="pill" id="syncPill2" type="button"><span class="dot"></span><span class="syncTxt">…</span></button>
+    <button class="pill" id="syncPill2" type="button"><span class="dot"></span><span class="syncTxt">…</span></button><button type="button" aria-label="Ajustes" class="preferencias"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Ajustes</button>
   </div>
   <div class="in">
-    <button type="button" data-tab="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar</button>
+    <button type="button" data-tab="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-8H9v8H3Z"/></svg>Inicio</button>
     <button type="button" data-tab="nueva" class="add"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="lg">Nueva salida</span><span class="sm">Nueva</span></button>
     <button type="button" data-tab="montes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M2 20 9 7l4 7 3-4 6 10Z"/></svg>Montes</button>
     <button type="button" data-tab="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Resumen</button>
@@ -715,7 +915,7 @@ const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x).re
 
 let aliasComp = new Map(), aliasMonte = new Map(), aliasProv = new Map(), compSet = new Map();
 function prepararListas() {
-  const L = S.listas || { companeros: [], aliasComp: [], aliasMonte: [], aliasProv: [], provincias: [], propietario: 'Carlos' };
+  const L = S.listas || { companeros: [], aliasComp: [], aliasMonte: [], aliasProv: [], provincias: [], propietario: '' };
   aliasComp = new Map(L.aliasComp.map(([a, b]) => [sinTildes(a), b]));
   aliasMonte = new Map(L.aliasMonte.map(([a, b]) => [sinTildes(a), String(b).toUpperCase()]));
   aliasProv = new Map(L.aliasProv.map(([a, b]) => [sinTildes(a), b]));
@@ -767,7 +967,14 @@ function modalidadDe(s) {
   return 'Monte a pie';
 }
 const CAMPOS = ['id','fecha','fechaFin','monte','sierra','provincia','cota1','cota2','cota3','cota4','cota5','km','salida','participantes','modalidad','idRuta','notas'];
-function deFila(r) {
+// La instantánea de lectura no forma parte de los objetos exportados.
+const origenFilas=new WeakMap();
+function deFila(r){
+  const dato=convertirFila(r);
+  origenFilas.set(dato,r);
+  return dato;
+}
+function convertirFila(r) {
   const s = {}; CAMPOS.forEach((c, i) => s[c] = r[i] === null || r[i] === undefined ? '' : r[i]);
   s.fecha = String(s.fecha || '').slice(0, 10); s.fechaFin = String(s.fechaFin || '').slice(0, 10);
   return enriquecer(s);
@@ -782,10 +989,10 @@ function enriquecer(s) {
   s.texto = sinTildes([s.monte, s.cumbre, s.sierra, s.prov, s.salida, s.notas, s.nombres.join(' ')].join(' | '));
   return s;
 }
-function referencia() {
+function referencia(datos=S.salidas) {
   // datos de la última vez de cada cumbre: sierra, provincia, cota, salida
   const ref = new Map();
-  const orden = [...S.salidas].sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+  const orden = [...datos].sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
   for (const s of orden) {
     const r = ref.get(s.cumbre) || { veces: 0 };
     r.veces++; r.ultima = s.fecha; if (!r.primera) r.primera = s.fecha;
@@ -808,7 +1015,8 @@ const fLarga = iso => { if (!iso) return 'sin fecha'; const p = fParts(iso); ret
 const fCorta = iso => { if (!iso) return '—'; const p = fParts(iso); return `${p.d} ${MESES[p.m - 1]} ${p.y}`; };
 const diasDesde = iso => Math.round((fParts(hoyISO()).dt - fParts(iso).dt) / 864e5);
 const haceTxt = n => n === 0 ? 'hoy' : n === 1 ? 'ayer' : n < 60 ? `hace ${n} días` : n < 730 ? `hace ${Math.round(n / 30.4)} meses` : `hace ${Math.round(n / 365.25)} años`;
-const fmtN = n => n == null ? '' : Number(n).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const cifrasMonte = new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+const fmtN = n => n == null ? '' : cifrasMonte.format(Number(n));
 
 /* ====================== conexión con Google ====================== */
 function conexionValida(c) {
@@ -860,7 +1068,51 @@ window.addEventListener('beforeunload', e => {
   }
 });
 let segundaSerie = false;
+// Una respuesta abreviada solo es válida junto con su propia instantánea.
+async function resolverLectura(j, campo) {
+  if (j.sinCambios) {
+    const copia = store.get('cache', null);
+    if (copia && copia.version && copia.version === j.version &&
+        Array.isArray(copia[campo]) && (campo !== 'salidas' || copia.listas)) {
+      return {datos:copia, igual:true};
+    }
+    j = await api({lectura:true, ops:[], datos:true});
+  }
+  if (j.sinCambios || !Array.isArray(j[campo]) || (campo === 'salidas' && !j.listas)) throw Error('NOJSON');
+  return {datos:{...j,t:Date.now()}, igual:false};
+}
+
+function estadoLocal(){
+  const el=document.getElementById('estadoLocal');
+  if(!el)return;
+  const red=S.demo?'Demostración':!navigator.onLine?'Sin red':!S.cfg?'Sin configurar':!S.online?'Sin conexión con Google':S.ultimaSync?'En línea':'Pendiente de verificar';
+  el.textContent=[red,S.pend.length+' pendientes',S.colaVolatil?'Cola sin guardar':'',S.sinCopia?'Copia local desactualizada':'',S.falloHistorial?'No se pudo guardar la copia diaria':''].filter(Boolean).join(' · ');
+}
+window.addEventListener('offline',estadoLocal);
+window.addEventListener('online',estadoLocal);
+window.addEventListener('beforeunload',e=>{
+  if(S.colaVolatil && S.pend.length){e.preventDefault();e.returnValue='';}
+});
+function pintarPulso(){
+  const zona=document.querySelector('.actividad');
+  const y=new Date().getFullYear(), meses=Array(12).fill(0);
+  let anterior=0;
+  for(const s of S.salidas){
+    if(s.mod==='Evento'||!s.fecha)continue;
+    if(s.fecha.startsWith(y+'-'))meses[+s.fecha.slice(5,7)-1]++;
+    if(s.fecha.startsWith((y-1)+'-'))anterior++;
+  }
+  zona.insertAdjacentHTML('afterbegin',`<div class="pulso"><header><strong>Diario de ${y}</strong><button type="button" id="irMontes">Mis montes →</button></header>
+    <div class="meses">${meses.map((n,i)=>`<button type="button" data-periodo="${y}-${String(i+1).padStart(2,'0')}" class="${n?'activo':''}" aria-label="${MESES_L[i]}, ${n} salidas" ${n?'':'disabled'}>${MESES_L[i].slice(0,3)}<b>${n||'·'}</b></button>`).join('')}</div>
+    <small>${anterior?anterior+' salidas en '+(y-1):'Sin salidas en '+(y-1)} · Elige un mes activo</small></div>`);
+  $('#irMontes').onclick=()=>irA('montes');
+  zona.querySelectorAll('[data-periodo]').forEach(b=>b.onclick=()=>irA('buscar',b.dataset.periodo));
+}
+
+const mesAbreviado=new Intl.DateTimeFormat('es-ES',{month:'short'});
+const mesCompleto=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'});
 function actividadMensual() {
+  if(document.querySelector(".actividad") && !document.querySelector(".pulso")) pintarPulso();
   const zona = document.getElementById('actividad');
   if (!zona) return;
   const cambiar = zona.parentElement.querySelector('.alternar');
@@ -880,8 +1132,8 @@ function actividadMensual() {
     const b = document.createElement('button');
     b.type = 'button';
     const fecha = new Date(d.mes+'-01T12:00:00');
-    const nombre = fecha.toLocaleString('es-ES',{month:'short'}).replace('.','');
-    b.title = fecha.toLocaleString('es-ES',{month:'long',year:'numeric'}) + ' · ' + d.detalle;
+    const nombre = mesAbreviado.format(fecha).replace('.','');
+    b.title = mesCompleto.format(fecha) + ' · ' + d.detalle;
     b.setAttribute('aria-label',b.title);
     b.className = d.valor<0 ? 'negativo' : '';
     const barra = document.createElement('i');
@@ -957,6 +1209,7 @@ async function enviarPendientes() {
   return conDatos;
 }
 function avisarRechazo(malos) {
+  S.rechazo=true;
   toast((malos.length === 1 ? 'Google no ha aceptado un cambio' : `Google no ha aceptado ${malos.length} cambios`) + ': ' + malos.map(h => h.error).join(' · '));
 }
 /* refleja en pantalla un cambio que aún no ha llegado a Google */
@@ -972,7 +1225,7 @@ function aplicarLocal(op) {
 async function sincronizar(mostrar) {
   if (S.demo || !S.cfg) { pintarEstado(); return; }
   if (sincronizando) { repetir = true; return; }
-  sincronizando = true; repetir = false; pintarEstado('sync');
+  sincronizando = true; repetir = false; S.rechazo=false; pintarEstado('sync');
   try {
     const r = await enviarPendientes();
     // al guardar, Google ya devuelve los datos al día. Si no, se piden diciendo qué versión tenemos:
@@ -981,18 +1234,17 @@ async function sincronizar(mostrar) {
     // Con el script anterior, ops vacío + datos devuelve la hoja sin modificar filas.
     let j = r || await api({lectura:true, ops:[], datos:true, v:!mostrar && reciente ? S.version : undefined});
     if (!r) S.lecturaPost = j.lecturaPost === true;
-    if (!j.sinCambios && !Array.isArray(j.salidas)) throw Error('NOJSON');
-    const igual = !!j.sinCambios;
-    if (igual) j = Object.assign(store.get('cache', {}), { version: j.version });
-    else { j.t = Date.now(); }
+    const lectura = await resolverLectura(j, 'salidas');
+    const igual = lectura.igual; j = lectura.datos;
     S.version = j.version; S.descarga = j.t;
     S.listas = j.listas; prepararListas(); S.excel = j.excel || null; S.coords = j.coords || S.coords || [];
     S.salidas = j.salidas.map(deFila);
     S.pend.forEach(aplicarLocal);   // lo apuntado mientras se descargaban los datos
-    store.set('cache', Object.assign({ salidas: j.salidas, listas: j.listas, hora: j.hora, excel: j.excel || null, coords: S.coords }, { version: j.version, t: j.t }));
-    guardarCopiaLocal();
+    S.sinCopia = !igual && !store.set('cache', Object.assign({ salidas: j.salidas, listas: j.listas, hora: j.hora, excel: j.excel || null, coords: S.coords }, { version: j.version, t: j.t }));
+    if(!S.sinCopia) guardarCopiaLocal();
+    if(S.sinCopia) toast("No se pudo actualizar la copia local. Comprueba el espacio disponible.");
     S.ultimaSync = new Date(); S.online = true; S.errorConexion = ''; recalcular();
-    if (mostrar) toast('Datos al día');
+    if (mostrar && !S.sinCopia && !S.rechazo) toast('Datos al día');
     if (editando() || (igual && !mostrar)) pintarEstado(); else render();   // sin cambios no se repinta: no molesta si está escribiendo
   } catch (e) {
     S.online = false;
@@ -1036,7 +1288,7 @@ function resaltar(texto, q) {
   for (const [a, b] of marcas) { if (a < pos) continue; out += esc(raw.slice(pos, a)) + '<mark>' + esc(raw.slice(a, b)) + '</mark>'; pos = b; }
   return out + esc(raw.slice(pos));
 }
-const propietario = () => S.listas?.propietario || 'Carlos';
+const propietario = () => S.listas?.propietario || '';
 const acompanantes = s => s.nombres.filter(n => n !== propietario());
 let selId = null;
 function tarjeta(s, q) {
@@ -1075,6 +1327,7 @@ function diagnosticoConexion(m) {
   return 'No se pudo contactar con Google. Los cambios pendientes se conservan.';
 }
 function pintarEstado(modo) {
+  estadoLocal();
   let txt, cls = '';
   if (S.demo) { txt = 'Prueba'; cls = 'pend'; }
   else if (!S.cfg) { txt = 'Sin conectar'; cls = 'off'; }
@@ -1166,27 +1419,43 @@ function resumenBusqueda(q, res) {
 }
 function vBuscar() {
   const t = temporada();
-  const recientes = [...new Set(S.salidas.slice(0, 50).map(s => s.cumbre))].slice(0, 6);
+  const recientes = [...new Set(S.salidas.slice(0, 50).map(s => s.cumbre))].slice(0, 3);
+  const ultimaSalida=S.salidas.find(x=>x.fecha && x.mod!=='Evento');
   $('#app').innerHTML = `<div class="split">
     <div class="view">
       <section class="hero topo">
-        <div class="cumbre-portada"><svg class="paisaje" viewBox="0 0 520 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><circle cx="380" cy="96" r="69" fill="#ffdd9c" opacity=".16"/><circle cx="380" cy="96" r="39" fill="#ffe5a8"/>
-<path fill="#97b1b8" d="M0 143l98-63 87 30 55-27 56 34 36-9 49 34 89-58 72 22V280H0Z"/>
-<path fill="#47758b" d="M0 210l150-85 29 9 44-32 21 8 68-63 26 29 12 3 55 63 45-31 34 18 56-46V280H0Z"/>
-<path fill="#e0f1f0" d="M206 141l106-94 26 29 12 3 35 41-43-23 6 18-34-37-22 49 3-32-37 37 10-19Z"/>
-<path fill="#244f67" d="M312 47l-3 21 20 57 16 6-4-15 76 48-67-85-12-3Z"/><path fill="#bcd7dc" d="M312 47l26 29 12 3 19 23-26-16 5 13Z"/>
-<path d="M0 192L94 125l109 42 70-35 22 17 38-15 62 37 83-43 62 8V280H0" fill="#255167"/>
-<path d="M0 171L60 148 275 219 540 126V280H0Z" fill="#143a4b"/>
-<g transform="translate(12 168.60000000000002) scale(0.22)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(27 172.95) scale(0.39)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(42 177.3) scale(0.56)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(57 181.65) scale(0.32)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(72 186) scale(0.49)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(87 190.35) scale(0.25)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(102 194.7) scale(0.42)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(117 199.05) scale(0.59)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(132 203.4) scale(0.35)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(147 207.75) scale(0.52)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(162 212.1) scale(0.28)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(177 216.45) scale(0.45)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(192 220.8) scale(0.62)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(207 225.15) scale(0.38)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(222 229.5) scale(0.55)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(237 233.85) scale(0.31)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(252 238.2) scale(0.48)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(267 242.55) scale(0.24)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(282 241.1) scale(0.41)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(297 236.75) scale(0.58)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(312 232.4) scale(0.34)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(327 228.05) scale(0.51)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(342 223.7) scale(0.27)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(357 219.35) scale(0.44)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(372 215) scale(0.61)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(387 210.65) scale(0.37)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(402 206.3) scale(0.54)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(417 201.95) scale(0.3)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(432 197.6) scale(0.47)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(447 193.25) scale(0.23)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(462 188.9) scale(0.4)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(477 184.55) scale(0.57)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(492 180.2) scale(0.33)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(507 175.85000000000002) scale(0.5)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(522 171.5) scale(0.26)" fill="#143a4b"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g>
-<path d="M0 224Q265 166 540 265V280H0Z" fill="#0c2938"/><g transform="translate(70 245) scale(0.3)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(111 245) scale(0.61)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(152 245) scale(0.34)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(193 245) scale(0.65)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(234 245) scale(0.38)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(275 245) scale(0.69)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(316 245) scale(0.42)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(357 245) scale(0.73)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(398 245) scale(0.46)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(439 245) scale(0.77)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(480 245) scale(0.5)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g><g transform="translate(521 245) scale(0.81)" fill="#0c2938"><path d="M-2 0v-21h-23l15-24h-10l13-21h-7L0-100l14 34H7l13 21H10l15 24H2V0Z"/></g>
-<path d="M397 280q-152-34-66-52t-8-29q120 13 29 34t117 47" fill="#ce9451"/><path d="M219 63q8-2 14 6 4-9 14-10m4-15q5-1 8 4 3-6 9-6" fill="none" stroke="#ffedc5" stroke-width="2.4" stroke-linecap="round"/></svg><div class="club">Arsenal Mendi Taldea</div>
-        <div class="hola">${saludo()}, ${esc(propietario())}<small>Busca por monte, sierra o compañero.</small></div></div>
+        <div class="cumbre-portada"><svg viewBox="0 0 640 370" class="alba" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="luz" x2="0" y2="1"><stop stop-color="#ec865f"/><stop offset=".43" stop-color="#ffdc9d"/><stop offset="1" stop-color="#ffedbd"/></linearGradient>
+ <linearGradient id="roca" x2=".28" y2="1"><stop stop-color="#835060"/><stop offset="1" stop-color="#215056"/></linearGradient>
+ <path id="abeto" d="M0 0l-7 21 4-2-9 18 7-3-12 21 12-4-16 23 18-5v12h6V69l16 5L6 51l10 4-11-21 6 3-8-18 4 2z"/>
+</defs>
+<path fill="url(#luz)" d="M0 0h640v370H0z"/>
+<circle cx="439" cy="100" r="87" fill="#ffe2af" opacity=".26"/><circle cx="439" cy="100" r="57" fill="#fff6cd"/>
+<path fill="#fff1ce" opacity=".66" d="M14 83h219l-65-5-16-5-18 2-17-4-30 6zM350 71h223l-28-3-19-6-12 2-32-7-40 9zM480 104h180V88l-37 5-28-1-26 7z"/>
+<path fill="#e39370" d="M0 114l90-17 63 31 68-34 61 48 40-28 32 12 52-28 39 40 95-42 100 23v230H0Z"/>
+<path fill="#b86758" d="M0 173l66-42 74 24 43-34 45 4 36-26 49 27 47-8 46 32 32-19 53 24 88-56 61 17v218H0Z"/>
+<path fill="url(#roca)" d="M0 192l113-21 75-36 28 17 42-46 17-2 42-55 18 20 12 6 30 41 16-8 27 32 36 18 56 26 75-43 53 36v184H0Z"/>
+<path fill="#ffc48a" d="M317 49l18 20 12 6 30 41 16-8 27 32 36 18 56 26-121-30-10-19-13 9-28-47 3 22-23-32-5 24-29 24 20-40-26 18z"/>
+<path fill="#fff4d8" d="M279 98l38-49 18 20 12 6 14 20-23-15-8 3-13-19-9 19-4-4z"/>
+<path fill="#d7856d" d="M317 87l-7 53-30 25 14-29-30 17zM347 115l18 40 43 23-26-26zM259 106l16-2-18 35-2-18-39 31z"/>
+<path fill="#436d68" d="M0 155l70-19 66 40 76-16 102 61 51-19 89-11 111-53 75 4v209H0Z"/>
+<path fill="#789481" d="M0 156q92-8 184 47l77 17 99 4 125-38 155 18v128H0Z"/>
+<path fill="#275754" d="M0 143l71 18 134 72 133 18 141-51 161-51v201H0Z"/>
+<g fill="#275754"><use href="#abeto" transform="translate(0 115) scale(0.39)"/><use href="#abeto" transform="translate(9 116) scale(0.91)"/><use href="#abeto" transform="translate(18 118) scale(0.32)"/><use href="#abeto" transform="translate(27 120) scale(0.73)"/><use href="#abeto" transform="translate(36 122) scale(0.29)"/><use href="#abeto" transform="translate(45 124) scale(0.41)"/><use href="#abeto" transform="translate(54 125) scale(0.94)"/><use href="#abeto" transform="translate(63 127) scale(0.38)"/><use href="#abeto" transform="translate(72 129) scale(0.69)"/><use href="#abeto" transform="translate(81 131) scale(0.56)"/><use href="#abeto" transform="translate(90 133) scale(0.55)"/><use href="#abeto" transform="translate(99 134) scale(0.58)"/><use href="#abeto" transform="translate(108 136) scale(0.37)"/><use href="#abeto" transform="translate(117 138) scale(0.82)"/><use href="#abeto" transform="translate(126 140) scale(0.29)"/><use href="#abeto" transform="translate(135 142) scale(0.4)"/><use href="#abeto" transform="translate(144 143) scale(0.24)"/><use href="#abeto" transform="translate(153 145) scale(0.42)"/><use href="#abeto" transform="translate(162 147) scale(0.52)"/><use href="#abeto" transform="translate(171 149) scale(0.87)"/><use href="#abeto" transform="translate(180 151) scale(0.5)"/><use href="#abeto" transform="translate(189 152) scale(0.31)"/><use href="#abeto" transform="translate(198 154) scale(0.41)"/><use href="#abeto" transform="translate(207 156) scale(0.93)"/><use href="#abeto" transform="translate(216 158) scale(0.27)"/><use href="#abeto" transform="translate(225 160) scale(0.67)"/><use href="#abeto" transform="translate(234 161) scale(0.5)"/><use href="#abeto" transform="translate(243 163) scale(0.7)"/><use href="#abeto" transform="translate(252 165) scale(0.47)"/><use href="#abeto" transform="translate(261 167) scale(0.72)"/><use href="#abeto" transform="translate(270 169) scale(0.58)"/><use href="#abeto" transform="translate(279 170) scale(0.69)"/><use href="#abeto" transform="translate(288 172) scale(0.87)"/><use href="#abeto" transform="translate(297 174) scale(0.64)"/><use href="#abeto" transform="translate(306 176) scale(0.33)"/><use href="#abeto" transform="translate(315 178) scale(0.28)"/><use href="#abeto" transform="translate(324 178) scale(0.9)"/><use href="#abeto" transform="translate(333 176) scale(0.58)"/><use href="#abeto" transform="translate(342 174) scale(0.37)"/><use href="#abeto" transform="translate(351 172) scale(0.9)"/><use href="#abeto" transform="translate(360 171) scale(0.64)"/><use href="#abeto" transform="translate(369 169) scale(0.75)"/><use href="#abeto" transform="translate(378 167) scale(0.86)"/><use href="#abeto" transform="translate(387 165) scale(0.43)"/><use href="#abeto" transform="translate(396 163) scale(0.48)"/><use href="#abeto" transform="translate(405 162) scale(0.85)"/><use href="#abeto" transform="translate(414 160) scale(0.33)"/><use href="#abeto" transform="translate(423 158) scale(0.77)"/><use href="#abeto" transform="translate(432 156) scale(0.3)"/><use href="#abeto" transform="translate(441 154) scale(0.72)"/><use href="#abeto" transform="translate(450 153) scale(0.73)"/><use href="#abeto" transform="translate(459 151) scale(0.9)"/><use href="#abeto" transform="translate(468 149) scale(0.83)"/><use href="#abeto" transform="translate(477 147) scale(0.59)"/><use href="#abeto" transform="translate(486 145) scale(0.37)"/><use href="#abeto" transform="translate(495 144) scale(0.34)"/><use href="#abeto" transform="translate(504 142) scale(0.61)"/><use href="#abeto" transform="translate(513 140) scale(0.59)"/><use href="#abeto" transform="translate(522 138) scale(0.28)"/><use href="#abeto" transform="translate(531 136) scale(0.87)"/><use href="#abeto" transform="translate(540 135) scale(0.59)"/><use href="#abeto" transform="translate(549 133) scale(0.73)"/><use href="#abeto" transform="translate(558 131) scale(0.39)"/><use href="#abeto" transform="translate(567 129) scale(0.4)"/><use href="#abeto" transform="translate(576 127) scale(0.24)"/><use href="#abeto" transform="translate(585 126) scale(0.47)"/><use href="#abeto" transform="translate(594 124) scale(0.42)"/><use href="#abeto" transform="translate(603 122) scale(0.53)"/><use href="#abeto" transform="translate(612 120) scale(0.5)"/><use href="#abeto" transform="translate(621 118) scale(0.82)"/><use href="#abeto" transform="translate(630 117) scale(0.86)"/><use href="#abeto" transform="translate(639 115) scale(0.35)"/></g>
+<path fill="#123d3b" d="M0 192q103 77 251 69t389-63v172H0Z"/>
+<g fill="#123d3b"><use href="#abeto" transform="translate(0 164) scale(0.51)"/><use href="#abeto" transform="translate(12 166) scale(0.35)"/><use href="#abeto" transform="translate(24 168) scale(0.7)"/><use href="#abeto" transform="translate(36 171) scale(0.92)"/><use href="#abeto" transform="translate(48 173) scale(0.37)"/><use href="#abeto" transform="translate(60 176) scale(0.77)"/><use href="#abeto" transform="translate(72 178) scale(0.44)"/><use href="#abeto" transform="translate(84 180) scale(0.24)"/><use href="#abeto" transform="translate(96 183) scale(0.77)"/><use href="#abeto" transform="translate(108 185) scale(0.47)"/><use href="#abeto" transform="translate(120 188) scale(0.35)"/><use href="#abeto" transform="translate(132 190) scale(0.54)"/><use href="#abeto" transform="translate(144 192) scale(0.39)"/><use href="#abeto" transform="translate(156 195) scale(0.52)"/><use href="#abeto" transform="translate(168 197) scale(0.55)"/><use href="#abeto" transform="translate(180 200) scale(0.53)"/><use href="#abeto" transform="translate(192 202) scale(0.65)"/><use href="#abeto" transform="translate(204 204) scale(0.44)"/><use href="#abeto" transform="translate(216 207) scale(0.3)"/><use href="#abeto" transform="translate(228 209) scale(0.29)"/><use href="#abeto" transform="translate(240 212) scale(0.31)"/><use href="#abeto" transform="translate(252 214) scale(0.6)"/><use href="#abeto" transform="translate(264 216) scale(0.49)"/><use href="#abeto" transform="translate(276 219) scale(0.8)"/><use href="#abeto" transform="translate(288 221) scale(0.59)"/><use href="#abeto" transform="translate(300 224) scale(0.73)"/><use href="#abeto" transform="translate(312 226) scale(0.93)"/><use href="#abeto" transform="translate(324 227) scale(0.27)"/><use href="#abeto" transform="translate(336 224) scale(0.24)"/><use href="#abeto" transform="translate(348 222) scale(0.33)"/><use href="#abeto" transform="translate(360 220) scale(0.5)"/><use href="#abeto" transform="translate(372 217) scale(0.64)"/><use href="#abeto" transform="translate(384 215) scale(0.76)"/><use href="#abeto" transform="translate(396 212) scale(0.48)"/><use href="#abeto" transform="translate(408 210) scale(0.92)"/><use href="#abeto" transform="translate(420 208) scale(0.23)"/><use href="#abeto" transform="translate(432 205) scale(0.82)"/><use href="#abeto" transform="translate(444 203) scale(0.38)"/><use href="#abeto" transform="translate(456 200) scale(0.85)"/><use href="#abeto" transform="translate(468 198) scale(0.25)"/><use href="#abeto" transform="translate(480 196) scale(0.92)"/><use href="#abeto" transform="translate(492 193) scale(0.77)"/><use href="#abeto" transform="translate(504 191) scale(0.93)"/><use href="#abeto" transform="translate(516 188) scale(0.64)"/><use href="#abeto" transform="translate(528 186) scale(0.36)"/><use href="#abeto" transform="translate(540 184) scale(0.92)"/><use href="#abeto" transform="translate(552 181) scale(0.54)"/><use href="#abeto" transform="translate(564 179) scale(0.29)"/><use href="#abeto" transform="translate(576 176) scale(0.66)"/><use href="#abeto" transform="translate(588 174) scale(0.58)"/><use href="#abeto" transform="translate(600 172) scale(0.57)"/><use href="#abeto" transform="translate(612 169) scale(0.34)"/><use href="#abeto" transform="translate(624 167) scale(0.32)"/><use href="#abeto" transform="translate(636 164) scale(0.64)"/></g>
+<path fill="#0b302f" d="M0 209q136 56 298 67t342-51v145H0Z"/>
+<path d="M177 64q10-2 15 6 6-10 16-10m-48 21q7-2 12 4 5-7 11-7m-35-22q5-1 8 3 3-5 8-5" fill="none" stroke="#673f3b" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<button class="mapLink" id="abrirMapa" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Mapa</button><div class="club">Arsenal Mendi Taldea</div>
+        <div class="hola">${saludo()}${propietario()?', '+esc(propietario()):''}<small>${ultimaSalida?'Última salida · '+esc(fCorta(ultimaSalida.fecha)):'Tu diario de montaña'}</small></div></div>
         <div class="search">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Saioa, Aralar, Patxi…" aria-label="Buscar" value="${esc(S.q)}">
           <button class="clear" type="button" id="qClear" aria-label="Borrar búsqueda" ${S.q ? '' : 'hidden'}>×</button>
         </div>
-        <div class="chips" id="recientes" ${S.q ? 'hidden' : ''}>${recientes.map(c => `<button type="button" class="chip ghost" data-q="${esc(proper(c))}">${esc(proper(c))}</button>`).join('')}</div>
+        <div class="chips" id="recientes" ${S.q ? 'hidden' : ''}>${ultimaSalida?`<button class="chip ghost" type="button" id="ultimaVisita">Ver salida →</button>`:''}${recientes.map(c => `<button type="button" class="chip ghost" data-q="${esc(proper(c))}">${esc(proper(c))}</button>`).join('')}</div>
         ${(() => { const o = objetivo(); if (!o.meta) return ''; const pc = Math.min(100, t.n / o.meta * 100); return `<div class="goal" id="goal" ${S.q ? 'hidden' : ''}><div class="goal-t"><span>${o.auto ? 'Para igualar ' + (+t.y - 1) : 'Objetivo ' + t.y}: <b>${t.n} de ${o.meta}</b></span><span>${t.n >= o.meta ? '¡Conseguido!' : 'faltan ' + (o.meta - t.n)}</span></div><div class="goal-bar"><i style="width:${pc.toFixed(1)}%"></i></div></div>`; })()}
         <div class="season" id="season" ${S.q ? 'hidden' : ''} aria-label="Temporada ${t.y}">
           <div><b>${t.n}</b><span>salidas ${t.y}</span></div><div><b>${t.cum}</b><span>cumbres</span></div>
@@ -1200,6 +1469,8 @@ function vBuscar() {
     </div>
     <aside class="side-panel" id="panel" aria-label="Detalle"></aside>
   </div>`;
+  if($('#ultimaVisita'))$('#ultimaVisita').onclick=()=>detalle(ultimaSalida.id);
+  $('#abrirMapa').onclick=()=>{montesVista='mapa';irA('montes')};
   pintarResultados(filtrar(S.q));
   pintarPanel();
   $$('#recuerdos [data-hid]').forEach(b => b.onclick = () => detalle(b.dataset.hid));
@@ -1233,14 +1504,42 @@ function pintarPanel() {
 }
 
 /* ---- Detalle ---- */
-function cerrarHoja() { $$('.sheet,.sheet-bg').forEach(e => e.remove()); document.body.style.overflow = ''; }
+let origenHoja=null;
+function cerrarHoja(){
+  if(!document.querySelector('.sheet'))return;
+  $$('.sheet,.sheet-bg').forEach(e=>e.remove());
+  document.body.style.overflow='';
+  if(origenHoja?.isConnected)origenHoja.focus({preventScroll:true});
+  origenHoja=null;
+}
+document.addEventListener('keydown',e=>{
+  const dialogo=document.querySelector('.sheet');
+  if(!dialogo||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();cerrarHoja();return}
+  if(e.key!=='Tab')return;
+  const controles=[...dialogo.querySelectorAll('button,input,textarea,select,a[href],[tabindex]')]
+    .filter(x=>x.tabIndex>=0 && !x.disabled && x.getClientRects().length);
+  if(!controles.length)return;
+  const primero=controles[0],ultimo=controles.at(-1);
+  if(!dialogo.contains(document.activeElement)||document.activeElement===(e.shiftKey?primero:ultimo)){
+    e.preventDefault();(e.shiftKey?ultimo:primero).focus();
+  }
+});
+
 function htmlDetalle(s, compacto) {
   const r = REF.get(s.cumbre);
-  const visitas = S.salidas.filter(x => x.cumbre === s.cumbre && x.fecha).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const visitas = S.salidas.filter(x => x.cumbre === s.cumbre && x.fecha && x.mod!=='Evento').sort((a, b) => b.fecha.localeCompare(a.fecha));
   const filas = [
     ['Km', num(s.km) ? fmtN(num(s.km)) + ' km' : ''], ['Sierra', s.sierra], ['Provincia', s.prov], ['Salida desde', s.salida],
     ['Modalidad', s.mod !== 'Monte a pie' ? s.mod : ''], ['Hasta', s.fechaFin && s.fechaFin !== s.fecha ? fLarga(s.fechaFin) : ''], ['ID ruta', s.idRuta], ['Notas', s.notas]
   ].filter(f => f[1]);
+  if(visitas.length && s.mod!=='Evento'){
+    const ultima=visitas[0].fecha;
+    filas.push(['Primera visita',fCorta(visitas.at(-1).fecha)],
+      ['Última visita',fCorta(ultima)+' · '+haceTxt(diasDesde(ultima))]);
+    const grupo=new Set(visitas.flatMap(v=>acompanantes(v)));
+    if(grupo.size)filas.push(['Compañía histórica',[...grupo].join(', ')]);
+  }
   const who = acompanantes(s);
   return `<div class="detail" data-did="${esc(s.id)}">
     <div class="dhead topo"><svg class="paisaje" viewBox="0 0 520 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><circle cx="380" cy="96" r="69" fill="#ffdd9c" opacity=".16"/><circle cx="380" cy="96" r="39" fill="#ffe5a8"/>
@@ -1259,7 +1558,7 @@ function htmlDetalle(s, compacto) {
     </div>
     ${who.length ? `<div class="people" aria-label="Compañeros">${who.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : (s.nombres.length ? '<div class="muted">Fue solo</div>' : '')}
     ${filas.length ? `<dl class="kv">${filas.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-    ${visitas.length > 1 ? `<section class="panel"><div class="panel-head"><h3>${esc(proper(s.cumbre))}: ${visitas.length} veces</h3><button type="button" class="chip" data-vertodas="${esc(proper(s.cumbre))}">Buscar</button></div>
+    ${visitas.length > 1 ? `<section class="panel"><div class="panel-head"><h3>${esc(proper(s.cumbre))}: ${visitas.length} veces</h3><button type="button" class="chip" data-vertodas="${esc(proper(s.cumbre))}">Inicio</button></div>
       <div class="hist">${visitas.slice(0, compacto ? 5 : 12).map(v => `<button type="button" data-hid="${esc(v.id)}" class="${v.id === s.id ? 'cur' : ''}"><span>${fCorta(v.fecha)}</span><span>${esc(acompanantes(v).join(', ') || 'Solo')}</span></button>`).join('')}</div></section>` : ''}
     <div class="row">${/^\d{5,12}$/.test(String(s.idRuta).trim()) ? `<a class="btn" href="https://www.wikiloc.com/wikiloc/view.do?id=${esc(String(s.idRuta).trim())}" target="_blank" rel="noopener">Ver ruta</a>` : ''}<button type="button" class="btn" data-share="${esc(s.id)}">Compartir</button><button type="button" class="btn" data-repe="${esc(s.id)}" title="Apuntar otra salida igual con fecha de hoy">Repetir hoy</button></div>
     <div class="row"><button type="button" class="btn fir" data-edit="${esc(s.id)}">Corregir</button>${!escritorio() ? '<button type="button" class="btn" data-close>Cerrar</button>' : ''}</div>
@@ -1289,7 +1588,7 @@ function enlazarDetalle(root) {
     box.querySelector('[data-yes]').onclick = () => {
       const original=S.salidas.find(x=>String(x.id)===String(id));if(original){const salida={};CAMPOS.forEach(k=>salida[k]=original[k]);salidaBorrada={cfg:JSON.stringify(S.cfg),demo:S.demo,salida}};
       S.salidas = S.salidas.filter(x => String(x.id) !== String(id)); recalcular();
-      encolar({ accion: 'borrar', id }); selId = null; cerrarHoja(); render(); toast('Salida borrada');
+      encolar({ accion: 'borrar', id, anterior:origenFilas.get(original) }); selId = null; cerrarHoja(); render(); toast('Salida borrada');
     };
   });
 }
@@ -1322,10 +1621,13 @@ function detalle(id) {
   const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = cerrarHoja;
   const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', s.monte);
   sh.innerHTML = '<div class="grab"></div>' + htmlDetalle(s);
+  origenHoja=document.activeElement;
+  sh.tabIndex=-1;
+  queueMicrotask(()=>{if(sh.isConnected&&!sh.contains(document.activeElement))sh.focus({preventScroll:true})});
   document.body.append(bg, sh); document.body.style.overflow = 'hidden';
   enlazarDetalle(sh);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja(); });
+
 
 /* ---- Nueva / corregir ---- */
 function companerosFrecuentes() {
@@ -1338,7 +1640,7 @@ function vForm(ed) {
   const s = ed || borrador || { fecha: hoyISO(), participantes: propietario() };
   const elegidos = new Set(nombresDe(s.participantes));
   const frecuentes = companerosFrecuentes().filter(n => n !== propietario()).slice(0, 17);
-  frecuentes.unshift(propietario());
+  if(propietario())frecuentes.unshift(propietario());
   elegidos.forEach(n => { if (!frecuentes.includes(n)) frecuentes.push(n); });
   const ultima = S.salidas.filter(x => x.fecha && (!ed || x.id !== ed.id)).reduce((m, x) => (!m || x.fecha > m.fecha) ? x : m, null);
   const ultimaGente = ultima ? nombresDe(ultima.participantes) : [];
@@ -1455,7 +1757,7 @@ function vForm(ed) {
     const nueva = enriquecer(Object.assign({}, o, { _local: true }));
     if (ed) S.salidas = S.salidas.map(x => x.id === ed.id ? nueva : x); else S.salidas.unshift(nueva);
     recalcular();
-    encolar({ accion: ed ? 'editar' : 'crear', salida: o });
+    encolar({ accion: ed ? 'editar' : 'crear', salida: o, anterior:origenFilas.get(ed) });
     if (!ed) store.set('borrador', null);
     confirmar(ed ? 'Cambios guardados' : 'Salida guardada');
     selId = nueva.id; irA('buscar', ''); selId = nueva.id; if (escritorio()) pintarPanel();
@@ -1465,6 +1767,7 @@ function vForm(ed) {
 }
 
 /* ---- Montes ---- */
+let anioMontes='';
 let montesOrden = 'veces', montesQ = '', montesVista = 'lista';
 // Lista de planes local, separada del histórico real.
 function clavePlanMontes(){return 'planes:'+JSON.stringify(S.cfg||'local')}
@@ -1482,7 +1785,9 @@ function enlazarPlanMontes(){
 }
 function vMontes() {
   if (mapa) { mapa.remove(); mapa = null; }
-  const all = [...REF.values()].filter(r => r.nombre);
+  const fuente=anioMontes?referencia(S.salidas.filter(s=>s.fecha?.startsWith(anioMontes+'-') && s.mod!=='Evento')):REF;
+  const all = [...fuente.values()].filter(r => r.nombre);
+  const anios=[...new Set(S.salidas.map(s=>s.fecha?.slice(0,4)).filter(a=>/^\d{4}$/.test(a)))].sort().reverse();
   $('#app').innerHTML = `<div class="view">
     <div class="panel-head"><h2>Mis montes</h2><span class="muted">${all.length} distintos</span></div>
     <div class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -1491,7 +1796,11 @@ function vMontes() {
       ['mapa', 'Mapa', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>']].map(([k, t, ico]) => `<button type="button" role="tab" aria-selected="${montesVista === k}" class="${montesVista === k ? 'on' : ''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>${t}</button>`).join('')}</div>
     <div class="chips" ${montesVista === 'mapa' ? 'hidden' : ''}>${[['veces', 'Más subidos'], ['ultima', 'Recientes'], ['nombre', 'A–Z'], ['alt', 'Más altos']].map(([k, t]) => `<button type="button" class="chip ${montesOrden === k ? 'on' : ''}" data-o="${k}">${t}</button>`).join('')}</div>
     <div class="legend" ${montesVista === 'mapa' ? 'hidden' : ''}>${TRAMOS.map(([n, t]) => `<span><i style="background:var(--t${n})"></i>${t}</span>`).join('')}</div>
+    <div class="field"><label for="anioMontes">Año de ascensión</label>
+      <select id="anioMontes"><option value="">Todo el historial</option>${anios.map(a=>`<option ${anioMontes===a?'selected':''}>${a}</option>`).join('')}</select>
+    </div>
     ${htmlPlanMontes()}<details><summary>Filtros adicionales</summary><div class="field"><label for="mFiltroAlt">Altitud mínima</label><select id="mFiltroAlt"><option value="0">Todas</option><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></div><div class="field"><label for="mFiltroVis">Visitas</label><select id="mFiltroVis"><option value="0">Todas</option><option value="1">Una visita</option><option value="2">Dos o más</option><option value="3">Sin visitar en tres años</option></select></div><div class="field"><label for="mSierra">Sierra</label><select id="mSierra"><option value="">Todas</option>${[...new Set(all.map(r=>r.sierra).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></div><div class="field"><label for="mProvincia">Provincia</label><select id="mProvincia"><option value="">Todas</option>${[...new Set(all.map(r=>r.prov).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></div></details><div id="ml" class="mlist"></div></div>`;
+  $('#anioMontes').onchange=e=>{anioMontes=e.target.value;vMontes();$('#anioMontes').focus()};
   enlazarPlanMontes();
   const pinta = () => {
     const q = sinTildes(montesQ);
@@ -1612,11 +1921,53 @@ function pintarSituar() {
   $('#situarYa').onclick = situarMontes;
 }
 
+function dibujarGrupos(){
+  if(!mapa)return;
+  const celdas=new Map(),individuales=[];
+  const paso=mapa.getZoom()<13?42:16;
+  for(const punto of mapa.puntosFiltrados){
+    const p=mapa.project(punto.c);
+    const id=Math.floor(p.x/paso)+','+Math.floor(p.y/paso);
+    if(!celdas.has(id))celdas.set(id,[]);
+    celdas.get(id).push(punto);
+  }
+  capaMontes.clearLayers();
+  for(const grupo of celdas.values()){
+    if(grupo.length===1){individuales.push(grupo[0]);continue}
+    const icon=L.divIcon({className:'grupoMontes',html:String(grupo.length),iconSize:[36,36]});
+    L.marker(grupo[0].c,{icon,title:grupo.length+' montes'}).addTo(capaMontes).on('click',()=>{
+      const limites=L.latLngBounds(grupo.map(g=>g.c));
+      if(mapa.getZoom()<17 && !limites.getNorthEast().equals(limites.getSouthWest())){
+        mapa.fitBounds(limites,{maxZoom:17,padding:[32,32]});
+        return;
+      }
+      const lista=document.createElement('div');
+      lista.className='pop';lista.style.cssText='max-height:180px;overflow:auto';
+      for(const {r} of grupo){
+        const b=document.createElement('button');b.textContent=proper(r.nombre);
+        b.onclick=()=>irA('buscar',proper(r.nombre));lista.append(b);
+      }
+      L.popup().setLatLng(grupo[0].c).setContent(lista).openOn(mapa);
+    });
+  }
+
+  // los más subidos encima; tamaño según las veces, y más pequeños cuanto más lejos está el mapa
+  const escala = escalaMapa();
+  individuales.sort((a, b) => a.r.veces - b.r.veces).forEach(({ r, c }) => {
+    const base = 5 + Math.min(8, Math.sqrt(r.veces) * 1.6);
+    L.circleMarker(c, { radius: base * escala, color: '#fff', weight: 1.5, fillColor: COLOR_MAPA[(tramo(r.alt) || 1) - 1], fillOpacity: .95, base })
+      .bindPopup(`<div class="pop"><b>${esc(proper(r.nombre))}</b><span>${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra].filter(Boolean).map(esc).join(' · ')}</span>
+        <span>${r.veces} ${r.veces === 1 ? 'vez' : 'veces'} · última ${esc(fCorta(r.ultima))}</span>
+        <button type="button" data-c="${esc(r.nombre)}">Ver salidas</button></div>`, { autoPanPaddingTopLeft: [56, 16], autoPanPadding: [16, 16] })
+      .addTo(capaMontes);
+  });
+}
 async function pintarMapa(l) {
   const box = $('#ml'); if (!box) return;
   ultimaListaMapa = l;
   const donde = new Map((S.coords || []).filter(c => c[1] != null && c[2] != null).map(([n, la, lo]) => [sinTildes(n), [la, lo]]));
-  const pts = l.map(r => ({ r, c: donde.get(sinTildes(r.nombre)) })).filter(x => x.c);
+  const pts = l.map(r => ({ r, c: donde.get(sinTildes(r.nombre)) })).filter(({c}) =>
+    c && c.every(v=>String(v).trim()!=='' && Number.isFinite(Number(v))) && Math.abs(c[0])<=90 && Math.abs(c[1])<=180);
   const sinSitio = l.length - pts.length;
   const nota = `${pts.length} ${pts.length === 1 ? 'monte' : 'montes'} en el mapa${sinSitio ? ` · ${sinSitio} sin situar (rutas, travesías o nombres que el mapa no conoce)` : ''}`;
   if (!$('#mapa')) {
@@ -1627,27 +1978,20 @@ async function pintarMapa(l) {
     try { await cargarLeaflet(); } catch (e) { box.innerHTML = `<div class="empty">${VACIO_SVG}<b>El mapa necesita conexión</b><span>Vuelve a intentarlo cuando haya internet.</span></div>`; return; }
     if (!$('#mapa')) return;   // se cambió de pantalla mientras cargaba
     mapa = L.map('mapa', { zoomControl: true, attributionControl: true });
-    L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opentopomap.org">OpenTopoMap</a>' }).addTo(mapa);
+    L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)' }).addTo(mapa);
     mapa.setView([42.8, -1.65], 8);   // Navarra, mientras no haya montes situados
     capaMontes = L.layerGroup().addTo(mapa);
-    mapa.on('zoomend', () => { const e = escalaMapa(); capaMontes.eachLayer(m => m.setRadius(m.options.base * e)); });
+
     mapa.on('popupopen', e => { const b = e.popup.getElement().querySelector('[data-c]'); if (b) b.onclick = () => irA('buscar', proper(b.dataset.c)); });
     mapa._encuadrar = true;
   }
   $('#mapaNota').textContent = nota;
   pintarSituar();
   if (!situando.activo && !S.demo && pendientesMapa().length && pendientesMapa().length <= 5) situarMontes();   // los nuevos, solos
-  capaMontes.clearLayers();
-  // los más subidos encima; tamaño según las veces, y más pequeños cuanto más lejos está el mapa
-  const escala = escalaMapa();
-  pts.sort((a, b) => a.r.veces - b.r.veces).forEach(({ r, c }) => {
-    const base = 5 + Math.min(8, Math.sqrt(r.veces) * 1.6);
-    L.circleMarker(c, { radius: base * escala, color: '#fff', weight: 1.5, fillColor: COLOR_MAPA[(tramo(r.alt) || 1) - 1], fillOpacity: .95, base })
-      .bindPopup(`<div class="pop"><b>${esc(proper(r.nombre))}</b><span>${[r.alt ? fmtN(r.alt) + ' m' : '', r.sierra].filter(Boolean).map(esc).join(' · ')}</span>
-        <span>${r.veces} ${r.veces === 1 ? 'vez' : 'veces'} · última ${esc(fCorta(r.ultima))}</span>
-        <button type="button" data-c="${esc(r.nombre)}">Ver salidas</button></div>`, { autoPanPaddingTopLeft: [56, 16], autoPanPadding: [16, 16] })
-      .addTo(capaMontes);
-  });
+  mapa.off('zoomend',dibujarGrupos);
+  mapa.puntosFiltrados=pts;
+  mapa.on('zoomend',dibujarGrupos);
+  dibujarGrupos();
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));   // que el mapa tenga ya su tamaño
   if (!mapa) return;
   // que el mapa quepa entero en la pantalla, por encima de la barra de abajo
@@ -1739,7 +2083,7 @@ function vResumen() {
     <section class="panel"><h3>Excel</h3>
       <div class="xl">
         <div class="xl-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6" fill="currentColor"/><path d="m10 10 12 12M22 10 10 22" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="xl-txt"><b>Mendiak Carlos.xlsx</b><span class="small muted" id="xlFecha">${S.excel ? 'Actualizado el ' + esc(S.excel.fecha) + '. Se rehace solo cada hora si hay cambios.' : (S.demo ? 'En la app real se guarda en tu Google Drive.' : 'Todavía no está activado en Google Drive.')}</span></div>
+        <div class="xl-txt"><b>Excel de Mendiak</b><span class="small muted" id="xlFecha">${S.excel ? 'Actualizado el ' + esc(S.excel.fecha) + '. Se rehace solo cada hora si hay cambios.' : (S.demo ? 'En la app real se guarda en tu Google Drive.' : 'Todavía no está activado en Google Drive.')}</span></div>
       </div>
       <div class="xl-btns">
         <a class="btn fir" id="xlBajar" ${S.excel ? `href="https://drive.google.com/uc?export=download&id=${esc(S.excel.url.split('/d/')[1].split('/')[0])}"` : 'aria-disabled="true"'} target="_blank" rel="noopener">Descargar Excel</a>
@@ -1770,15 +2114,19 @@ const pdfScriptsMontes=new Map();
 function cargarPdfMontes(src,disponible){
  if(disponible())return Promise.resolve();
  if(pdfScriptsMontes.has(src))return pdfScriptsMontes.get(src);
- const p=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=()=>disponible()?ok():ko(Error('Biblioteca no disponible'));s.onerror=()=>{s.remove();ko(Error('Sin conexión'))};document.head.appendChild(s)}).catch(e=>{pdfScriptsMontes.delete(src);throw e});
+ const p=new Promise((ok,ko)=>{const s=document.createElement('script');if(src.startsWith('https://cdn.jsdelivr.net/npm/jspdf')){
+    s.crossOrigin='anonymous';
+    s.integrity=src.includes('autotable')?'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3':'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+  }
+  s.src=src;s.onload=()=>disponible()?ok():ko(Error('Biblioteca no disponible'));s.onerror=()=>{s.remove();ko(Error('Sin conexión'))};document.head.appendChild(s)}).catch(e=>{pdfScriptsMontes.delete(src);throw e});
  pdfScriptsMontes.set(src,p);return p;
 }
 async function informeMontes(periodo,salidas){
  const b=$('#pdfMontes'),txt=b.textContent;b.disabled=true;b.textContent='Preparando el PDF…';
  try{
-  await cargarPdfMontes('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!window.jspdf);
-  await cargarPdfMontes('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',()=>!!window.jspdf?.jsPDF?.API?.autoTable);
-  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),azul=[25,77,125],tinta=[31,48,62],gris=[90,104,116],L=14,R=196;
+  await cargarPdfMontes('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',()=>!!window.jspdf);
+  await cargarPdfMontes('https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js',()=>!!window.jspdf?.jsPDF?.API?.autoTable);
+  const doc=new window.jspdf.jsPDF({compress:true,unit:'mm',format:'a4'}),azul=[25,77,125],tinta=[31,48,62],gris=[90,104,116],L=14,R=196;
   const sel=[...salidas].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
   const contar=f=>{const m=new Map();sel.forEach(s=>f(s).filter(Boolean).forEach(n=>m.set(n,(m.get(n)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'es'));};
   const km=sel.reduce((a,s)=>a+(num(s.km)||0),0),cotas=sel.reduce((a,s)=>a+s.cotas.length,0),dias=new Set(sel.map(s=>s.fecha).filter(Boolean)).size,alto=sel.reduce((a,s)=>(s.altMax||0)>(a?.altMax||0)?s:a,null);
@@ -1789,7 +2137,18 @@ async function informeMontes(periodo,salidas){
   const tabla=(head,body,y)=>{doc.autoTable({startY:y,margin:{left:L,right:L,bottom:13,top:15},head:[head],body:body.length?body:[['Sin datos registrados']],theme:'striped',headStyles:{fillColor:azul},styles:{fontSize:8,cellPadding:2,overflow:'linebreak'}});return doc.lastAutoTable.finalY+8;};
   let y=99;
   doc.setTextColor(...tinta);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Kilometraje disponible en '+sel.filter(s=>num(s.km)).length+' de '+sel.length+' salidas. Solo datos anotados.',L,y);
-  y=tabla(['MES','SALIDAS'],MESES_L.map((m,i)=>[m,sel.filter(s=>+String(s.fecha||'').slice(5,7)===i+1).length]),y+5);
+  const meses=Array(12).fill(0);
+  sel.forEach(s=>{const m=+String(s.fecha).slice(5,7);if(m>=1&&m<=12)meses[m-1]++});
+  const pico=Math.max(1,...meses);
+  doc.setFontSize(9);doc.text('Salidas por mes'+(periodo==='todos'?' · suma de todos los años':''),L,111);
+  meses.forEach((n,i)=>{
+    const x=L+7+i*15,h=25*n/pico;
+    doc.setFillColor(...(n===pico?azul:[51,129,130]));
+    if(n)doc.roundedRect(x-5,145-h,10,h,0.5,0.5,'F');
+    doc.text(String(n),x,143-h,{align:'center'});
+    doc.text(MESES_L[i].slice(0,3),x,151,{align:'center'});
+  });
+  y=159;
   if(y>225){doc.addPage();y=17;}
   y=tabla(['MONTES MÁS VISITADOS','VECES'],contar(s=>[s.cumbre]).slice(0,10).map(([k,v])=>[proper(k),v]),y);
   if(y>225){doc.addPage();y=17;}
@@ -1823,7 +2182,11 @@ async function actualizarExcel() {
 }
 
 /* ---- Exportar ---- */
-function cargarScript(src) { return new Promise((ok, ko) => { if (window.XLSX) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+function cargarScript(src) { return new Promise((ok, ko) => { if (window.XLSX) return ok(); const s = document.createElement('script'); if(src.startsWith('https://cdn.jsdelivr.net/npm/jspdf')){
+    s.crossOrigin='anonymous';
+    s.integrity=src.includes('autotable')?'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3':'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+  }
+  s.src=src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 async function exportar() {
   if (S.demo) { toast('En la versión de prueba no se puede descargar. En la app real sí.'); return; }
   try { await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); }
@@ -1843,8 +2206,8 @@ async function exportar() {
 
 /* ---- Ajustes ---- */
 function guardarCopiaLocal(){
-  if(S.demo||!S.cfg||S.pend.length)return;
-  try{const c=store.get('cache',null);if(!c)return;const k='copias:'+JSON.stringify(S.cfg),dia=new Date().toISOString().slice(0,10),prev=store.get(k,[]);store.set(k,[{dia,datos:c},...prev.filter(x=>x.dia!==dia)].slice(0,7))}catch(e){console.warn('Copia local no disponible',e)}
+  if(S.demo||!S.cfg||S.pend.length||S.sinCopia)return;
+  try{const c=store.get('cache',null);if(!c)return;const k='copias:'+JSON.stringify(S.cfg),dia=new Date().toISOString().slice(0,10),prev=store.get(k,[]);if(prev[0]?.dia===dia && prev[0].datos?.version===c.version)return;S.falloHistorial=!store.set(k,[{dia,datos:c},...prev.filter(x=>x.dia!==dia)].slice(0,7))}catch(e){console.warn('Copia local no disponible',e)}
 }
 function panelCopias(){
   if(!S.cfg||S.demo)return;
@@ -1854,12 +2217,43 @@ function panelCopias(){
   if(!copias.length)p.append('Todavía no hay copias disponibles.');
   const rechazados=store.get('rechazados:'+JSON.stringify(S.cfg),[]);
   if(rechazados.length){const h=document.createElement('p');h.textContent=rechazados.length+' operaciones rechazadas conservadas para revisión';p.append(h);const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Descargar operaciones rechazadas';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rechazados,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='operaciones-rechazadas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}
-  const restaurar=document.createElement('button');restaurar.type='button';restaurar.className='btn wide';restaurar.textContent='Revisar registros ausentes en una copia local';restaurar.onclick=()=>{if(S.pend.length||!S.online){toast('Sincroniza primero');return}const c=copias[0];if(!c){toast('No hay copias');return}const actuales=new Set(S.salidas.map(x=>String(x.id)));const faltan=(c.datos.salidas||[]).filter(r=>Array.isArray(r)&&r[0]&&!actuales.has(String(r[0])));const info=document.createElement('p');info.textContent='Copia '+c.dia+': '+faltan.length+' registros ausentes. Pueden corresponder a borrados intencionados. No se ha modificado ningún dato.';p.append(info);if(faltan.length){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Descargar registros ausentes para revisión';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(faltan,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='registros-a-revisar.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}};p.append(restaurar);
+  const selector=document.createElement('select');
+  selector.setAttribute('aria-label','Fecha de copia para revisar');
+  copias.forEach((c,i)=>selector.add(new Option(c.dia,String(i))));
+  if(copias.length)p.append(selector);
+  const restaurar=document.createElement('button');restaurar.type='button';restaurar.className='btn wide';restaurar.textContent='Revisar registros ausentes en una copia local';restaurar.onclick=()=>{if(S.pend.length||!S.online){toast('Sincroniza primero');return}const c=copias[+selector.value];if(!c){toast('No hay copias');return}const actuales=new Set(S.salidas.map(x=>String(x.id)));const faltan=(c.datos.salidas||[]).filter(r=>Array.isArray(r)&&r[0]&&!actuales.has(String(r[0])));const info=document.createElement('p');info.textContent='Copia '+c.dia+': '+faltan.length+' registros ausentes. Pueden corresponder a borrados intencionados. No se ha modificado ningún dato.';p.append(info);if(faltan.length){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Descargar registros ausentes para revisión';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(faltan,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='registros-a-revisar.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};p.append(b)}};p.append(restaurar);
   $('#app').append(p)
 }
+function aplicarTema(modo){
+  const html=document.documentElement;
+  if(modo==='light'||modo==='dark') html.dataset.theme=modo;
+  else delete html.dataset.theme;
+  document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===(html.dataset.theme||'auto'))));
+}
+aplicarTema(store.get('apariencia','auto'));
+function panelTema(){
+  const edicion=document.querySelector('#app .edicion');
+  if(!edicion||document.querySelector('.temas'))return;
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.innerHTML=`<h3>Apariencia</h3><div class="temas" role="group" aria-label="Tema">
+    ${[['auto','Sistema'],['light','Claro'],['dark','Oscuro']].map(([modo,n])=>`<button type="button" data-modo="${modo}"><i aria-hidden="true"></i>${n}</button>`).join('')}
+  </div>`;
+  edicion.after(panel);
+  aplicarTema(document.documentElement.dataset.theme);
+  panel.onclick=e=>{
+    const modo=e.target.closest('[data-modo]')?.dataset.modo;
+    if(!modo)return;
+    aplicarTema(modo);
+    if(!store.set('apariencia',modo))toast('El cambio solo se aplicará en esta sesión.');
+  };
+}
+
 function vAjustes() {
+  queueMicrotask(estadoLocal);
+  queueMicrotask(panelTema);
   $('#app').innerHTML = `<div class="view" style="max-width:720px">
-    <h2>Ajustes</h2><p class="small muted">Mendiak · versión 29</p>
+    <h2>Ajustes</h2><section class="edicion"><b>Versión 30 · 18/12/2026 · Diseño renovado</b><p>Calendario de salidas y acceso por mes. Verificación de la copia local y PDF actualizado.</p><output id="estadoLocal"></output></section>
     <section class="panel"><h3>Conexión con Google</h3>
       <p class="small muted" style="margin:0">Se configura sola al abrir el enlace de instalación. Solo hace falta tocar esto si cambia.</p>
       <div class="field"><label for="aUrl">Dirección del script</label><input id="aUrl" value="${esc(S.cfg?.url || '')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
@@ -1893,7 +2287,8 @@ function vAjustes() {
 }
 
 /* ====================== arranque ====================== */
-$$('nav.tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === 'nueva' && S.tab === 'nueva') return; irA(b.dataset.tab); });
+$$('.preferencias').forEach(b=>b.onclick=()=>irA('ajustes'));
+$$('nav.tabs button[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'nueva' && S.tab === 'nueva') return; irA(b.dataset.tab); });
 $$('#syncPill, #syncPill2').forEach(p => p.onclick = () => S.demo ? toast('Versión de prueba: no se conecta a Google.') : (S.cfg ? sincronizar(true) : irA('ajustes')));
 window.addEventListener('online', () => sincronizar());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
@@ -1917,7 +2312,12 @@ function transicion(fn, dir) {
   if (!document.startViewTransition || sinMovimiento() || document.hidden) return fn();
   document.documentElement.dataset.vt = dir || 'fundido';
   const t = document.startViewTransition(fn);
-  t.finished.finally(() => { delete document.documentElement.dataset.vt; });
+  // WebKit rechaza ready si el usuario cambia de pestaña durante la animación.
+  t.ready.catch(e => { if(e.name !== 'AbortError') console.warn(e); });
+  t.finished.then(() => { delete document.documentElement.dataset.vt; }, e => {
+    delete document.documentElement.dataset.vt;
+    if(e.name !== 'AbortError') console.error(e);
+  });
 }
 /* gestos: tirar hacia abajo desde arriba del todo para actualizar */
 (function gestos() {
@@ -1973,7 +2373,7 @@ function arrancar() {
     leerConfigDeEnlace();
     S.pend = store.get('pend', []);
     const c = store.get('cache', null);
-    if (c) { S.listas = c.listas; prepararListas(); S.salidas = c.salidas.map(deFila); S.excel = c.excel || null; S.coords = c.coords || []; S.version = c.version; S.descarga = c.t; }
+    if (Array.isArray(c?.salidas) && c.listas) { S.listas = c.listas; prepararListas(); S.salidas = c.salidas.map(deFila); S.excel = c.excel || null; S.coords = c.coords || []; S.version = c.version; S.descarga = c.t; }
     else prepararListas();
     S.pend.forEach(aplicarLocal);
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(reg=>{let aviso=false;const mostrar=()=>{if(aviso||!navigator.serviceWorker.controller)return;aviso=true;const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:90px;right:12px;z-index:9999;max-width:85vw';b.textContent='Nueva versión · Actualizar';b.onclick=()=>{if(S.pend.length){toast('Sincroniza los cambios antes de actualizar');return}if(editando()){toast('Termina la edición antes de actualizar');return}if(window.confirm('¿Recargar la aplicación? Guarda primero cualquier edición abierta.'))location.reload()};document.body.append(b)};navigator.serviceWorker.addEventListener('controllerchange',mostrar);reg.update().catch(()=>{})}).catch(e=>console.warn('Actualización no disponible',e));
