@@ -882,7 +882,7 @@ body .band .portada .casita{right:0}
   <div class="wrap">
     <div class="brand">
       <img class="mark" src="icon-192.png" alt="" width="40" height="40">
-      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner1"></span><small class="app-version">v30</small></span></div>
+      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner1"></span><small class="app-version">v30 · visual 4</small></span></div>
     </div>
     <button class="pill" id="syncPill" aria-live="polite" type="button"><span class="dot"></span><span class="syncTxt">…</span></button><button type="button" aria-label="Ajustes" class="preferencias"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
   </div>
@@ -895,7 +895,7 @@ body .band .portada .casita{right:0}
   <div class="side-brand topo">
     <div class="brand">
       <img class="mark" src="icon-192.png" alt="" width="40" height="40">
-      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner2"></span><small class="app-version">v30</small></span></div>
+      <div class="name"><b>Mendiak</b><span class="owner-version"><span id="owner2"></span><small class="app-version">v30 · visual 4</small></span></div>
     </div>
     <button class="pill" id="syncPill2" type="button"><span class="dot"></span><span class="syncTxt">…</span></button><button type="button" aria-label="Ajustes" class="preferencias"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Ajustes</button>
   </div>
@@ -2140,15 +2140,15 @@ async function informeMontes(periodo,salidas){
  try{
   await cargarPdfMontes('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',()=>!!window.jspdf);
   await cargarPdfMontes('https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js',()=>!!window.jspdf?.jsPDF?.API?.autoTable);
-  const doc=new window.jspdf.jsPDF({compress:true,unit:'mm',format:'a4'}),azul=[25,77,125],tinta=[31,48,62],gris=[90,104,116],L=14,R=196;
+  const doc=new window.jspdf.jsPDF({compress:true,unit:'mm',format:'a4'}),azul=[24,99,73],noche=[16,59,51],tinta=[23,47,43],gris=[80,105,95],L=14,R=196;
   const sel=[...salidas].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
   const contar=f=>{const m=new Map();sel.forEach(s=>f(s).filter(Boolean).forEach(n=>m.set(n,(m.get(n)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'es'));};
   const km=sel.reduce((a,s)=>a+(num(s.km)||0),0),cotas=sel.reduce((a,s)=>a+s.cotas.length,0),dias=new Set(sel.map(s=>s.fecha).filter(Boolean)).size,alto=sel.reduce((a,s)=>(s.altMax||0)>(a?.altMax||0)?s:a,null);
   const titulo=periodo==='todos'?'Histórico montañero':String(periodo);
-  doc.setFillColor(...azul);doc.rect(0,0,210,35,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(23);doc.text('MENDIAK',L,15);doc.setFontSize(12);doc.text('Anuario · '+titulo,L,25);doc.setFontSize(9);doc.text('Arsenal Mendi Taldea',R,25,{align:'right'});
+  doc.setFillColor(...noche);doc.roundedRect(L,8,R-L,29,6,6,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(24);doc.text('Mendiak',L+6,21);doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text('Anuario · '+titulo,L+6,31);doc.setFontSize(9);doc.text('Arsenal Mendi Taldea',R-6,31,{align:'right'});
   const metrics=[['Salidas',sel.length],['Días de monte',dias],['Cumbres anotadas',cotas],['Km anotados',fmtN(km)],['Cota máxima',alto?fmtN(alto.altMax)+' m':'—'],['Montes principales',new Set(sel.map(s=>s.cumbre).filter(Boolean)).size]];
-  metrics.forEach(([t,v],i)=>{const x=L+i%3*62,y=43+Math.floor(i/3)*23;doc.setFillColor(232,242,250);doc.roundedRect(x,y,58,19,2,2,'F');doc.setTextColor(...gris);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(t,x+3,y+6);doc.setTextColor(...azul);doc.setFontSize(15);doc.setFont('helvetica','bold');doc.text(String(v),x+3,y+14)});
-  const tabla=(head,body,y)=>{doc.autoTable({startY:y,margin:{left:L,right:L,bottom:13,top:15},head:[head],body:body.length?body:[['Sin datos registrados']],theme:'striped',headStyles:{fillColor:azul},styles:{fontSize:8,cellPadding:2,overflow:'linebreak'}});return doc.lastAutoTable.finalY+8;};
+  metrics.forEach(([t,v],i)=>{const x=L+i%3*62,y=43+Math.floor(i/3)*23;doc.setFillColor(225,238,229);doc.roundedRect(x,y,58,19,2,2,'F');doc.setTextColor(...gris);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(t,x+3,y+6);doc.setTextColor(...azul);doc.setFontSize(15);doc.setFont('helvetica','bold');doc.text(String(v),x+3,y+14)});
+  const tabla=(head,body,y)=>{doc.autoTable({startY:y,margin:{left:L,right:L,bottom:13,top:15},head:[head],body:body.length?body:[['Sin datos registrados']],theme:'striped',headStyles:{fillColor:noche},alternateRowStyles:{fillColor:[244,244,237]},styles:{textColor:tinta,fontSize:8,cellPadding:2,overflow:'linebreak'}});return doc.lastAutoTable.finalY+8;};
   let y=99;
   doc.setTextColor(...tinta);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Kilometraje disponible en '+sel.filter(s=>num(s.km)).length+' de '+sel.length+' salidas. Solo datos anotados.',L,y);
   const meses=Array(12).fill(0);
@@ -2157,7 +2157,7 @@ async function informeMontes(periodo,salidas){
   doc.setFontSize(9);doc.text('Salidas por mes'+(periodo==='todos'?' · suma de todos los años':''),L,111);
   meses.forEach((n,i)=>{
     const x=L+7+i*15,h=25*n/pico;
-    doc.setFillColor(...(n===pico?azul:[51,129,130]));
+    doc.setFillColor(...(n===pico?azul:[128,184,156]));
     if(n)doc.roundedRect(x-5,145-h,10,h,0.5,0.5,'F');
     doc.text(String(n),x,143-h,{align:'center'});
     doc.text(MESES_L[i].slice(0,3),x,151,{align:'center'});
@@ -2167,7 +2167,7 @@ async function informeMontes(periodo,salidas){
   y=tabla(['MONTES MÁS VISITADOS','VECES'],contar(s=>[s.cumbre]).slice(0,10).map(([k,v])=>[proper(k),v]),y);
   if(y>225){doc.addPage();y=17;}
   tabla(['COMPAÑEROS','SALIDAS'],contar(s=>acompanantes(s)).slice(0,15),y);
-  doc.addPage();doc.setFont('helvetica','bold');doc.setTextColor(...azul);doc.setFontSize(16);doc.text('Historial de salidas',L,17);
+  doc.addPage();doc.setFont('times','bold');doc.setTextColor(...noche);doc.setFontSize(18);doc.text('Historial de salidas',L,17);
   tabla(['FECHA','MONTE','SIERRA','COTA MÁX.','KM','COMPAÑEROS'],sel.map(s=>[s.fecha||'—',s.monte||s.cumbre||'',s.sierra||'',s.altMax?fmtN(s.altMax)+' m':'—',num(s.km)?fmtN(num(s.km)):'—',acompanantes(s).join(', ')]),24);
   const paginas=doc.getNumberOfPages();for(let i=1;i<=paginas;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setTextColor(...gris);doc.setFontSize(8);doc.text('Mendiak · '+titulo,L,290);doc.text(i+' / '+paginas,R,290,{align:'right'});}
   doc.setProperties({title:'Mendiak · '+titulo,author:'Mendiak'});doc.save('Mendiak-'+(periodo==='todos'?'historico':periodo)+'.pdf');toast('Anuario PDF preparado');
@@ -2268,7 +2268,7 @@ function vAjustes() {
   queueMicrotask(estadoLocal);
   queueMicrotask(panelTema);
   $('#app').innerHTML = `<div class="view" style="max-width:720px">
-    <h2>Ajustes</h2><section class="edicion"><b>Versión 30 · 18/12/2026 · Diseño renovado</b><p>Calendario de salidas y acceso por mes. Verificación de la copia local y PDF actualizado.</p><output id="estadoLocal"></output></section>
+    <h2>Ajustes</h2><section class="edicion"><b>Versión 30 · visual 4 · 22/12/2026</b><p>Calendario de salidas y acceso por mes. Verificación de la copia local y PDF actualizado.</p><output id="estadoLocal"></output></section>
     <section class="panel"><h3>Conexión con Google</h3>
       <p class="small muted" style="margin:0">Se configura sola al abrir el enlace de instalación. Solo hace falta tocar esto si cambia.</p>
       <div class="field"><label for="aUrl">Dirección del script</label><input id="aUrl" value="${esc(S.cfg?.url || '')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
