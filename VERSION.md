@@ -1,3 +1,11 @@
+# Versión 30 · visual 5 · 29 de diciembre de 2026
+
+Ajustes muestra la conexión, los envíos pendientes y avisos de copia. Si se deja la clave vacía se conserva exclusivamente para la misma dirección. La clave sigue almacenada en el dispositivo. Evita usar un perfil compartido.
+
+La actualización web es compatible con el servidor anterior. Para aplicar las protecciones del servidor, sigue el despliegue privado de este documento. Conserva la configuración existente. En instalaciones nuevas ejecuta configurar una vez y consulta CLAVE en Configuración del proyecto → Propiedades del script. Comprueba en la copia que el registro no contiene la clave y que abrir /exec sin parámetros no devuelve información de la hoja. Los registros antiguos no cambian.
+
+## Historial de la versión inicial
+
 # Versión 30 · candidata del 18 de diciembre de 2026
 
 Base de GitHub Pages comprobada en d8b1cb7, caché v29. La rama mejora/panel no modifica por sí misma la aplicación publicada.

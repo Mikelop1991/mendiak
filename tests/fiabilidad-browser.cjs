@@ -43,6 +43,19 @@ async function check(browser,base,mobile){
  await page.locator('.pulso .activo').first().click();
  await page.waitForFunction(()=>!!S.q);
  await page.locator('.preferencias:visible').click();
+ await page.evaluate(()=>{
+   const anterior=S.cfg,demo=S.demo,online=S.online;
+   try{
+     S.cfg={url:'https://script.google.com/macros/s/prueba/exec',k:'clave-ficticia-de-prueba'};
+     vAjustes();
+     if(document.querySelector('#aK').value||document.querySelector('#app').innerHTML.includes(S.cfg.k))throw Error('Clave visible en Ajustes');
+     if(completarClave({url:S.cfg.url,k:''}).k!==S.cfg.k||completarClave({url:S.cfg.url+'2',k:''}).k)throw Error('Reutilización de clave incorrecta');
+     S.demo=false;S.online=true;
+     Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+     window.dispatchEvent(new Event('offline'));
+     if(!document.querySelector('#estadoLocal').textContent.includes('Sin red')||!document.querySelector('#syncPill').textContent.includes('Sin red'))throw Error('Indicador offline');
+   }finally{delete navigator.onLine;S.cfg=anterior;S.demo=demo;S.online=online;vAjustes();pintarEstado();}
+ });
  await page.locator('#estadoLocal').waitFor();
  for(const modo of ['dark','light','auto']){
    const control=page.locator('[data-modo="'+modo+'"]');

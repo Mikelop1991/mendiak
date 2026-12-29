@@ -3,7 +3,7 @@
  * Pega este código en Extensiones > Apps Script de la hoja "Mendiak_datos_app".
  * La hoja debe tener las pestañas "Salidas" y "Listas" tal como vienen en el archivo.
  *
- * Primera vez: ejecuta la función `configurar` (botón ▶ arriba) y copia la clave que sale en el registro.
+ * Primera vez: ejecuta la función `configurar` (botón ▶ arriba) y consulta CLAVE en Configuración del proyecto → Propiedades del script.
  *
  * EXCEL BONITO EN DRIVE: sube "MENDIAK_plantilla.xlsx" a tu Drive (sin convertir) y ejecuta una vez
  * `activarExcelAutomatico`. Crea "Mendiak.xlsx" junto a la plantilla y lo rehace cada hora si hubo cambios.
@@ -23,8 +23,7 @@ function configurar() {
     clave = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
     props.setProperty('CLAVE', clave);
   }
-  Logger.log('Clave de la app: ' + clave);
-  return clave;
+  Logger.log('Configuración completada. Consulta CLAVE en las propiedades del script.');
 }
 
 function doGet(e) {
@@ -240,7 +239,7 @@ function activarExcelAutomatico() {
   ScriptApp.newTrigger('copiaSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(4).create();
   copiaSemanal();
   const r = generarExcel();
-  Logger.log('Excel listo: ' + r.url);
+  Logger.log('Excel listo.');
 }
 /** Copia de seguridad de la hoja de datos en la carpeta "Mendiak copias" (guarda las 8 últimas). */
 function copiaSemanal() {
